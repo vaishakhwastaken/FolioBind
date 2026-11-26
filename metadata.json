@@ -1,0 +1,6 @@
+{
+  "name": "FolioBind",
+  "description": "Combine multiple PDF documents and images of various formats into a single unified PDF with automatic image-to-PDF conversion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
