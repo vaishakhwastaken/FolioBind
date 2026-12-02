@@ -6,15 +6,22 @@ import {
   FileCheck2,
   Loader2,
 } from 'lucide-react';
+import { COMPRESSION_PRESETS, getPresetConfig } from '../lib/compression';
 import { formatByteSize, sanitizeOutputFilename } from '../lib/pdfPipeline';
 import type {
+  CombinerCompressionPreset,
+  CombinerCompressionSettings,
+  DocumentPageSizePreset,
+  DocumentPdfSettings,
   ImagePdfSettings,
   MarginPreset,
+  MaxDimensionOption,
   MergedOutput,
   PageOrientation,
   PageSizePreset,
   PipelineProgress,
   QueuedItem,
+  SpreadsheetFitMode,
 } from '../lib/types';
 
 interface InspectorPanelProps {
@@ -23,6 +30,10 @@ interface InspectorPanelProps {
   onOutputFilenameChange: (value: string) => void;
   imageSettings: ImagePdfSettings;
   onImageSettingsChange: (next: ImagePdfSettings) => void;
+  documentSettings: DocumentPdfSettings;
+  onDocumentSettingsChange: (next: DocumentPdfSettings) => void;
+  compressionSettings: CombinerCompressionSettings;
+  onCompressionSettingsChange: (next: CombinerCompressionSettings) => void;
   progress: PipelineProgress;
   combineError: string | null;
   mergedOutput: MergedOutput | null;
@@ -38,6 +49,10 @@ export function InspectorPanel({
   onOutputFilenameChange,
   imageSettings,
   onImageSettingsChange,
+  documentSettings,
+  onDocumentSettingsChange,
+  compressionSettings,
+  onCompressionSettingsChange,
   progress,
   combineError,
   mergedOutput,
@@ -47,7 +62,11 @@ export function InspectorPanel({
   onOpenPreview,
 }: InspectorPanelProps) {
   const pdfItems = items.filter((item) => item.kind === 'pdf');
+  const documentItems = items.filter((item) => item.kind === 'document');
   const imageItems = items.filter((item) => item.kind === 'image');
+  const pendingDocumentCount = documentItems.filter(
+    (item) => item.conversionStatus !== 'converted'
+  ).length;
   const pendingImageCount = imageItems.filter(
     (item) => item.conversionStatus !== 'converted'
   ).length;
@@ -183,6 +202,255 @@ export function InspectorPanel({
         </div>
       </div>
 
+      {/* Section 2A: Document-to-PDF Layout (visible when Office/ODF/Text files are queued) */}
+      {documentItems.length > 0 && (
+        <div className="border-t border-slate-100 p-5">
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="font-display text-xs font-semibold text-slate-900">
+              Document-to-PDF layout
+            </h3>
+            <span className="text-[11px] text-slate-500 tabular-nums">
+              {documentItems.length} {documentItems.length === 1 ? 'doc' : 'docs'}
+            </span>
+          </div>
+
+          <div className="mt-3.5 space-y-3">
+            <div>
+              <label
+                htmlFor="combiner-doc-page-size"
+                className="block text-xs font-medium text-slate-700"
+              >
+                Document page size
+              </label>
+              <select
+                id="combiner-doc-page-size"
+                value={documentSettings.pageSize}
+                onChange={(e) =>
+                  onDocumentSettingsChange({
+                    ...documentSettings,
+                    pageSize: e.target.value as DocumentPageSizePreset,
+                  })
+                }
+                disabled={progress.active}
+                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15 disabled:bg-slate-50"
+              >
+                <option value="a4">A4 (210 × 297 mm)</option>
+                <option value="letter">US Letter (8.5 × 11 in)</option>
+                <option value="legal">US Legal (8.5 × 14 in)</option>
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="combiner-doc-orientation"
+                  className="block text-xs font-medium text-slate-700"
+                >
+                  Orientation
+                </label>
+                <select
+                  id="combiner-doc-orientation"
+                  value={documentSettings.orientation}
+                  onChange={(e) =>
+                    onDocumentSettingsChange({
+                      ...documentSettings,
+                      orientation: e.target.value as PageOrientation,
+                    })
+                  }
+                  disabled={progress.active}
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15 disabled:bg-slate-50"
+                >
+                  <option value="auto">Auto</option>
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="combiner-doc-margin"
+                  className="block text-xs font-medium text-slate-700"
+                >
+                  Margins
+                </label>
+                <select
+                  id="combiner-doc-margin"
+                  value={documentSettings.margin}
+                  onChange={(e) =>
+                    onDocumentSettingsChange({
+                      ...documentSettings,
+                      margin: e.target.value as MarginPreset,
+                    })
+                  }
+                  disabled={progress.active}
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15 disabled:bg-slate-50"
+                >
+                  <option value="none">Minimal (18 pt)</option>
+                  <option value="compact">Compact (36 pt)</option>
+                  <option value="standard">Standard (54 pt)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="combiner-doc-sheet-fit"
+                className="block text-xs font-medium text-slate-700"
+              >
+                Spreadsheet fit
+              </label>
+              <select
+                id="combiner-doc-sheet-fit"
+                value={documentSettings.spreadsheetFit}
+                onChange={(e) =>
+                  onDocumentSettingsChange({
+                    ...documentSettings,
+                    spreadsheetFit: e.target.value as SpreadsheetFitMode,
+                  })
+                }
+                disabled={progress.active}
+                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15 disabled:bg-slate-50"
+              >
+                <option value="fit-width">Fit columns to page width</option>
+                <option value="natural">Natural column width</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Section 2B: Built-in Output Compression */}
+      <div className="border-t border-slate-100 p-5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="font-display text-xs font-semibold text-slate-900">
+            Output compression
+          </h3>
+          <span className="font-mono text-[11px] text-slate-500">
+            {compressionSettings.preset === 'off'
+              ? 'Off'
+              : compressionSettings.preset === 'custom'
+                ? `Custom · ${compressionSettings.quality}%`
+                : `${COMPRESSION_PRESETS[compressionSettings.preset].label} · ${compressionSettings.quality}%`}
+          </span>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Combiner output compression preset"
+          className="mt-2.5 grid grid-cols-4 gap-1 rounded-lg bg-slate-100 p-1"
+        >
+          {(['off', 'light', 'balanced', 'maximum'] as const).map((presetKey) => {
+            const active = compressionSettings.preset === presetKey;
+            const label =
+              presetKey === 'off'
+                ? 'Off'
+                : presetKey === 'maximum'
+                  ? 'Max'
+                  : COMPRESSION_PRESETS[presetKey].label;
+            return (
+              <button
+                key={presetKey}
+                type="button"
+                disabled={progress.active}
+                aria-pressed={active}
+                onClick={() => {
+                  if (presetKey === 'off') {
+                    onCompressionSettingsChange({
+                      ...compressionSettings,
+                      preset: 'off',
+                    });
+                  } else {
+                    const cfg = getPresetConfig(presetKey);
+                    onCompressionSettingsChange({
+                      ...compressionSettings,
+                      preset: presetKey as CombinerCompressionPreset,
+                      quality: cfg.quality,
+                      maxDimension: cfg.maxDimension,
+                    });
+                  }
+                }}
+                className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blue-700 ${
+                  active
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {compressionSettings.preset !== 'off' && (
+          <div className="mt-3.5 space-y-3">
+            <div>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="combiner-compression-quality"
+                  className="text-xs font-medium text-slate-700"
+                >
+                  Quality
+                </label>
+                <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
+                  {compressionSettings.quality}%
+                </span>
+              </div>
+              <input
+                id="combiner-compression-quality"
+                type="range"
+                min={20}
+                max={95}
+                step={1}
+                value={compressionSettings.quality}
+                disabled={progress.active}
+                onChange={(e) =>
+                  onCompressionSettingsChange({
+                    ...compressionSettings,
+                    preset: 'custom',
+                    quality: Number(e.target.value),
+                  })
+                }
+                className="mt-1.5 w-full accent-blue-700 cursor-pointer disabled:opacity-50"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="combiner-max-dim"
+                className="block text-xs font-medium text-slate-700"
+              >
+                Max image dimension
+              </label>
+              <select
+                id="combiner-max-dim"
+                value={
+                  compressionSettings.maxDimension === null
+                    ? 'original'
+                    : String(compressionSettings.maxDimension)
+                }
+                disabled={progress.active}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onCompressionSettingsChange({
+                    ...compressionSettings,
+                    preset: 'custom',
+                    maxDimension:
+                      val === 'original' ? null : (Number(val) as MaxDimensionOption),
+                  });
+                }}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/15 disabled:bg-slate-50"
+              >
+                <option value="original">Keep original resolution</option>
+                <option value="2400">2400 px</option>
+                <option value="1800">1800 px</option>
+                <option value="1280">1280 px</option>
+                <option value="960">960 px</option>
+              </select>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Section 3: Pipeline Summary & Primary Action */}
       <div className="border-t border-slate-100 p-5">
         <dl className="space-y-2 text-xs">
@@ -192,6 +460,17 @@ export function InspectorPanel({
               {pdfItems.length}
             </dd>
           </div>
+          {documentItems.length > 0 && (
+            <div className="flex items-center justify-between">
+              <dt className="text-slate-500">Office &amp; text docs</dt>
+              <dd className="font-mono font-medium text-slate-900 tabular-nums">
+                {documentItems.length}
+                {pendingDocumentCount === 0 && (
+                  <span className="ml-1.5 font-sans font-normal text-emerald-700">· converted</span>
+                )}
+              </dd>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <dt className="text-slate-500">Images (converted first)</dt>
             <dd className="font-mono font-medium text-slate-900 tabular-nums">
@@ -261,7 +540,7 @@ export function InspectorPanel({
 
         {items.length === 0 && (
           <p className="mt-2 text-center text-xs text-slate-500">
-            Add at least one PDF or image to enable combining.
+            Add at least one PDF, Office doc, or image to enable combining.
           </p>
         )}
       </div>
@@ -296,11 +575,24 @@ export function InspectorPanel({
           <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
             {mergedOutput.totalPages} {mergedOutput.totalPages === 1 ? 'page' : 'pages'} ·{' '}
             {mergedOutput.sourceCount} {mergedOutput.sourceCount === 1 ? 'file' : 'files'}
+            {mergedOutput.convertedDocumentCount > 0 &&
+              ` · ${mergedOutput.convertedDocumentCount} ${
+                mergedOutput.convertedDocumentCount === 1 ? 'doc' : 'docs'
+              } converted`}
             {mergedOutput.convertedImageCount > 0 &&
               ` · ${mergedOutput.convertedImageCount} ${
                 mergedOutput.convertedImageCount === 1 ? 'image' : 'images'
-              } converted to PDF`}
+              } converted`}
           </p>
+
+          {mergedOutput.compressionApplied && (
+            <p className="mt-1 text-xs font-medium text-emerald-700 tabular-nums">
+              {mergedOutput.compressionLabel}
+              {mergedOutput.savedPercentAgainstInput > 0
+                ? ` · −${mergedOutput.savedPercentAgainstInput}% smaller than input`
+                : ' · Optimized locally'}
+            </p>
+          )}
 
           {isOutputStale && (
             <p className="mt-2 text-xs font-medium text-amber-700">
@@ -343,7 +635,7 @@ export function InspectorPanel({
                   >
                     <span className="truncate text-slate-700" title={entry.sourceName}>
                       {entry.sourceName}
-                      {entry.wasImageConverted && (
+                      {(entry.wasImageConverted || entry.sourceFormat !== 'PDF') && (
                         <span className="ml-1 text-[11px] text-slate-400">
                           (from {entry.sourceFormat})
                         </span>

@@ -90,12 +90,11 @@ export function DropZone({
                 {isDragActive
                   ? 'Release files to add to the queue'
                   : hasItems
-                    ? 'Add more PDFs or images'
-                    : 'Drop PDFs and images here to combine'}
+                    ? 'Add more PDFs, Office docs, or images'
+                    : 'Drop PDFs, Office docs, or images here to combine'}
               </p>
               <p className="mt-1 text-xs sm:text-sm text-slate-500">
-                Accepts PDF, PNG, JPEG, WebP, GIF, BMP, SVG, and AVIF. Images are automatically
-                converted to PDF first.
+                PDF, Office, LibreOffice, text, and images · Auto-converted to PDF
               </p>
             </div>
           </div>
@@ -111,7 +110,7 @@ export function DropZone({
               disabled={isIngesting}
               className="inline-flex flex-1 sm:flex-initial items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
-              {isIngesting ? 'Inspecting files…' : 'Select PDFs & Images'}
+              {isIngesting ? 'Inspecting files…' : 'Select Files'}
             </button>
             <button
               type="button"

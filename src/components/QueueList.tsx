@@ -4,9 +4,11 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle2,
+  FileSpreadsheet,
   FileText,
   GripVertical,
   Loader2,
+  Presentation,
   RotateCw,
   Trash2,
 } from 'lucide-react';
@@ -38,12 +40,14 @@ export function QueueList({
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
 
   const pdfCount = items.filter((i) => i.kind === 'pdf').length;
+  const documentCount = items.filter((i) => i.kind === 'document').length;
   const imageCount = items.filter((i) => i.kind === 'image').length;
 
   const indexedItems = items
     .map((item, globalIndex) => ({ item, globalIndex }))
     .filter(({ item }) => {
       if (filter === 'pdf') return item.kind === 'pdf';
+      if (filter === 'document') return item.kind === 'document';
       if (filter === 'image') return item.kind === 'image';
       return true;
     });
@@ -93,24 +97,22 @@ export function QueueList({
             <p className="font-mono text-xs font-medium text-blue-700 tabular-nums">01</p>
             <p className="text-sm font-semibold text-slate-900">Intake &amp; Arrange</p>
             <p className="text-xs leading-relaxed text-slate-600">
-              Upload any mix of PDFs and images. Reorder files into the exact page sequence and
-              rotate pages in 90° increments.
+              Add PDFs, Office docs, or images, then drag to reorder and rotate items in 90° steps.
             </p>
           </li>
           <li className="space-y-1.5">
             <p className="font-mono text-xs font-medium text-blue-700 tabular-nums">02</p>
-            <p className="text-sm font-semibold text-slate-900">Convert Images to PDF</p>
+            <p className="text-sm font-semibold text-slate-900">Auto-Convert to PDF</p>
             <p className="text-xs leading-relaxed text-slate-600">
-              Each image (PNG, JPEG, WebP, GIF, BMP, SVG, AVIF) is converted first into a standalone
-              PDF matching your selected page size and margins.
+              Office docs, text files, and images convert into standalone PDFs using your layout
+              settings.
             </p>
           </li>
           <li className="space-y-1.5">
             <p className="font-mono text-xs font-medium text-blue-700 tabular-nums">03</p>
             <p className="text-sm font-semibold text-slate-900">Merge into One PDF</p>
             <p className="text-xs leading-relaxed text-slate-600">
-              All original PDFs and newly converted image-PDFs are merged cleanly in order and ready
-              to preview or download locally.
+              All PDFs merge cleanly in order—ready to preview, compress, or download locally.
             </p>
           </li>
         </ol>
@@ -134,6 +136,7 @@ export function QueueList({
             [
               { id: 'all', label: `All (${items.length})` },
               { id: 'pdf', label: `PDFs (${pdfCount})` },
+              { id: 'document', label: `Documents (${documentCount})` },
               { id: 'image', label: `Images (${imageCount})` },
             ] as { id: QueueFilter; label: string }[]
           ).map((tab) => {
@@ -174,7 +177,13 @@ export function QueueList({
       {/* Queue Items */}
       {indexedItems.length === 0 ? (
         <div className="px-6 py-10 text-center text-sm text-slate-500">
-          No {filter === 'pdf' ? 'PDF documents' : 'image files'} in the current queue.
+          No{' '}
+          {filter === 'pdf'
+            ? 'PDF documents'
+            : filter === 'document'
+              ? 'Office or text documents'
+              : 'image files'}{' '}
+          in the current queue.
         </div>
       ) : (
         <ul data-testid="document-queue" className="divide-y divide-slate-100">
@@ -222,6 +231,26 @@ export function QueueList({
                       style={{ transform: `rotate(${item.rotation}deg)` }}
                       className="h-full w-full object-cover transition-transform duration-150"
                     />
+                  ) : item.kind === 'document' ? (
+                    <div
+                      style={{ transform: `rotate(${item.rotation}deg)` }}
+                      className="flex flex-col items-center justify-center transition-transform duration-150"
+                    >
+                      {item.format === 'XLSX' ||
+                      item.format === 'XLS' ||
+                      item.format === 'ODS' ||
+                      item.format === 'CSV' ||
+                      item.format === 'TSV' ? (
+                        <FileSpreadsheet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                      ) : item.format === 'PPTX' || item.format === 'ODP' ? (
+                        <Presentation className="h-4 w-4 text-amber-700" aria-hidden="true" />
+                      ) : (
+                        <FileText className="h-4 w-4 text-blue-700" aria-hidden="true" />
+                      )}
+                      <span className="mt-0.5 font-mono text-[9px] font-semibold text-slate-600">
+                        {item.format}
+                      </span>
+                    </div>
                   ) : (
                     <div
                       style={{ transform: `rotate(${item.rotation}deg)` }}
@@ -246,6 +275,13 @@ export function QueueList({
                     {item.kind === 'pdf' ? (
                       <span>
                         {item.pageCount} {item.pageCount === 1 ? 'page' : 'pages'}
+                      </span>
+                    ) : item.kind === 'document' ? (
+                      <span>
+                        {item.conversionStatus === 'converted'
+                          ? `${item.pageCount} ${item.pageCount === 1 ? 'page' : 'pages'}`
+                          : item.structureSummary ||
+                            `~${item.pageCount} ${item.pageCount === 1 ? 'page' : 'pages'}`}
                       </span>
                     ) : (
                       <span>

@@ -436,5 +436,9 @@ export async function createSampleBundleFiles(): Promise<File[]> {
     type: 'application/pdf',
   });
 
-  return [briefFile, diagramPng, receiptJpg, signOffFile];
+  // 5. Real Word DOCX brief so Combiner sample bundle demonstrates Office auto-conversion alongside PDFs & images
+  const { createSampleOfficeFiles } = await import('./documentConverter');
+  const [sampleDocx] = await createSampleOfficeFiles();
+
+  return [briefFile, sampleDocx, diagramPng, receiptJpg, signOffFile];
 }

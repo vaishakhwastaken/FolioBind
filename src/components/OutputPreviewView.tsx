@@ -23,6 +23,9 @@ function describePageSize(widthPt: number, heightPt: number): string {
   if (Math.abs(minDim - 612) <= 4 && Math.abs(maxDim - 792) <= 4) {
     return `US Letter ${orient}`;
   }
+  if (Math.abs(minDim - 612) <= 4 && Math.abs(maxDim - 1008) <= 4) {
+    return `US Legal ${orient}`;
+  }
   return `${widthPt}×${heightPt} pt`;
 }
 
@@ -45,8 +48,7 @@ export function OutputPreviewView({
           No combined PDF generated yet
         </h1>
         <p className="mt-2 text-sm text-slate-600">
-          Add PDFs or images in the Combiner workspace and run the merge to inspect the unified
-          document and page manifest here.
+          Combine files in the Combiner tab to inspect the final PDF and page order here.
         </p>
         <button
           type="button"
@@ -79,6 +81,18 @@ export function OutputPreviewView({
               ·
             </span>
             <span>{formatByteSize(mergedOutput.sizeBytes)}</span>
+            {mergedOutput.convertedDocumentCount > 0 && (
+              <>
+                <span className="text-slate-300" aria-hidden="true">
+                  ·
+                </span>
+                <span>
+                  {mergedOutput.convertedDocumentCount}{' '}
+                  {mergedOutput.convertedDocumentCount === 1 ? 'document' : 'documents'} converted
+                  to PDF
+                </span>
+              </>
+            )}
             {mergedOutput.convertedImageCount > 0 && (
               <>
                 <span className="text-slate-300" aria-hidden="true">
@@ -149,7 +163,7 @@ export function OutputPreviewView({
                       {entry.sourceName}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {entry.wasImageConverted
+                      {entry.wasImageConverted || entry.sourceFormat !== 'PDF'
                         ? `${entry.sourceFormat} converted to PDF first`
                         : 'Original PDF'}
                       {entry.rotation !== 0 ? ` · Rotated ${entry.rotation}°` : ''}
@@ -281,7 +295,7 @@ function PageSheetCard({
                 <div className="h-1.5 w-9/12 rounded-xs bg-slate-100" />
               </div>
               <div className="flex items-center justify-between border-t border-slate-100 pt-2 font-mono text-[10px] text-slate-400 tabular-nums">
-                <span>PDF</span>
+                <span>{page.sourceFormat === 'PDF' ? 'PDF' : `${page.sourceFormat} → PDF`}</span>
                 <span>
                   {page.widthPt}×{page.heightPt} pt
                 </span>
@@ -297,7 +311,9 @@ function PageSheetCard({
         </p>
         <p className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums">
           {describePageSize(page.widthPt, page.heightPt)}
-          {page.wasImageConverted ? ` · from ${page.sourceFormat}` : ' · PDF'}
+          {page.wasImageConverted || page.sourceFormat !== 'PDF'
+            ? ` · from ${page.sourceFormat}`
+            : ' · PDF'}
           {page.rotation !== 0 ? ` · ${page.rotation}°` : ''}
         </p>
       </figcaption>

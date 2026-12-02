@@ -15,8 +15,10 @@ export function TopBar({
 }: TopBarProps) {
   const navItems: { id: AppView; label: string }[] = [
     { id: 'combiner', label: 'Combiner' },
+    { id: 'converter', label: 'Converter' },
+    { id: 'compressor', label: 'Compressor' },
     { id: 'preview', label: 'Output Preview' },
-    { id: 'formats', label: 'Formats & Privacy' },
+    { id: 'formats', label: 'Formats' },
   ];
 
   return (
@@ -78,7 +80,7 @@ export function TopBar({
       {/* Mobile navigation strip */}
       <nav
         aria-label="Mobile"
-        className="flex md:hidden items-center gap-1 overflow-x-auto border-t border-slate-100 px-4 py-1.5"
+        className="flex md:hidden items-center justify-between gap-1 overflow-x-auto border-t border-slate-100 px-3 py-1.5"
       >
         {navItems.map((item) => {
           const isActive = activeView === item.id;
@@ -88,7 +90,7 @@ export function TopBar({
               type="button"
               onClick={() => onSelectView(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                 isActive
                   ? 'bg-slate-100 text-slate-950'
                   : 'text-slate-600 hover:text-slate-900'

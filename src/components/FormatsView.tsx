@@ -4,54 +4,91 @@ interface FormatsViewProps {
   onBackToCombiner: () => void;
 }
 
-const FORMAT_ROWS = [
+const FORMAT_GROUPS = [
   {
-    format: 'PDF',
-    extensions: '.pdf',
-    stage1: 'Validated directly (no conversion needed)',
-    stage2: 'Copied page-by-page preserving vector text and layout',
+    title: 'Microsoft Office & Google Workspace Exports',
+    subtitle:
+      'Files created in Microsoft Word, Excel, PowerPoint, or exported from Google Docs, Sheets, and Slides.',
+    rows: [
+      {
+        format: 'DOCX',
+        extensions: '.docx',
+        stage1: 'Parsed into structured headings, paragraphs, lists & tables → selectable vector PDF',
+        stage2: 'Merged in queue order with configurable page size, orientation, and rotation',
+      },
+      {
+        format: 'XLSX / XLS',
+        extensions: '.xlsx, .xls',
+        stage1: 'Multi-sheet table layout with auto-landscape for wide sheets & repeating headers',
+        stage2: 'Merged seamlessly alongside PDFs, docs, and images',
+      },
+      {
+        format: 'PPTX',
+        extensions: '.pptx',
+        stage1: 'Slide-by-slide vector presentation deck rendered in Landscape with slide headers',
+        stage2: 'Merged in queue order preserving every slide as its own PDF page',
+      },
+      {
+        format: 'CSV / TSV',
+        extensions: '.csv, .tsv',
+        stage1: 'Structured data table grid with optional gridlines and fit-to-width column scaling',
+        stage2: 'Merged cleanly with repeating table headers across page breaks',
+      },
+    ],
   },
   {
-    format: 'PNG',
-    extensions: '.png',
-    stage1: 'Embedded natively into a standalone PDF page',
-    stage2: 'Merged in queue order with configured margins and rotation',
+    title: 'LibreOffice & OpenDocument Suite',
+    subtitle: 'Native OpenDocument archives from LibreOffice, OpenOffice, and Collabora.',
+    rows: [
+      {
+        format: 'ODT',
+        extensions: '.odt',
+        stage1: 'Writer XML headings, paragraphs, lists, and tables → selectable vector PDF',
+        stage2: 'Merged in queue order with configurable margins and page size',
+      },
+      {
+        format: 'ODS',
+        extensions: '.ods',
+        stage1: 'Calc multi-sheet workbook parsed into clean paginated PDF tables',
+        stage2: 'Merged in queue order with fit-width or natural column bands',
+      },
+      {
+        format: 'ODP',
+        extensions: '.odp',
+        stage1: 'Impress slide pages extracted and rendered into crisp Landscape slide PDFs',
+        stage2: 'Merged in queue order with slide indices and rotation support',
+      },
+    ],
   },
   {
-    format: 'JPEG',
-    extensions: '.jpg, .jpeg',
-    stage1: 'Embedded natively into a standalone PDF page',
-    stage2: 'Merged in queue order with configured margins and rotation',
-  },
-  {
-    format: 'WebP',
-    extensions: '.webp',
-    stage1: 'Rasterized locally via Canvas to PNG, then converted to PDF',
-    stage2: 'Merged in queue order with configured margins and rotation',
-  },
-  {
-    format: 'GIF',
-    extensions: '.gif',
-    stage1: 'First frame rasterized locally via Canvas, then converted to PDF',
-    stage2: 'Merged in queue order with configured margins and rotation',
-  },
-  {
-    format: 'BMP',
-    extensions: '.bmp',
-    stage1: 'Rasterized locally via Canvas to PNG, then converted to PDF',
-    stage2: 'Merged in queue order with configured margins and rotation',
-  },
-  {
-    format: 'SVG',
-    extensions: '.svg',
-    stage1: 'Rendered onto a white-backed Canvas, then converted to PDF',
-    stage2: 'Merged in queue order with configured margins and rotation',
-  },
-  {
-    format: 'AVIF',
-    extensions: '.avif',
-    stage1: 'Decoded by browser Canvas to PNG, then converted to PDF',
-    stage2: 'Merged in queue order with configured margins and rotation',
+    title: 'Text, Web Markup, PDF & Images',
+    subtitle: 'Direct PDFs, rich markup files, and raster or vector graphics.',
+    rows: [
+      {
+        format: 'MD / HTML / RTF / TXT',
+        extensions: '.md, .html, .htm, .rtf, .txt',
+        stage1: 'Parsed into typographic headings, code blocks, quotes, tables & body paragraphs',
+        stage2: 'Merged as crisp searchable vector PDF pages',
+      },
+      {
+        format: 'PDF',
+        extensions: '.pdf',
+        stage1: 'Validated directly (no conversion needed)',
+        stage2: 'Copied page-by-page preserving vector text and layout',
+      },
+      {
+        format: 'PNG / JPEG',
+        extensions: '.png, .jpg, .jpeg',
+        stage1: 'Embedded natively into a standalone PDF page (optional compression)',
+        stage2: 'Merged in queue order with configured page size, margins, and rotation',
+      },
+      {
+        format: 'WebP / GIF / BMP / SVG / AVIF',
+        extensions: '.webp, .gif, .bmp, .svg, .avif',
+        stage1: 'Rasterized locally via white-backed HTML5 Canvas, then converted to PDF',
+        stage2: 'Merged in queue order with configured page size, margins, and rotation',
+      },
+    ],
   },
 ];
 
@@ -64,8 +101,8 @@ export function FormatsView({ onBackToCombiner }: FormatsViewProps) {
             Supported formats &amp; local processing
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Every conversion and merge runs strictly inside your browser memory. Files are never
-            uploaded to external servers.
+            All conversion, compression, and merging runs locally in your browser—nothing is
+            uploaded.
           </p>
         </div>
         <button
@@ -78,51 +115,69 @@ export function FormatsView({ onBackToCombiner }: FormatsViewProps) {
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-              <th className="px-5 py-3">Format</th>
-              <th className="px-5 py-3">Extensions</th>
-              <th className="px-5 py-3">Stage 1: Conversion</th>
-              <th className="px-5 py-3">Stage 2: Combining</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {FORMAT_ROWS.map((row) => (
-              <tr key={row.format} className="hover:bg-slate-50/60">
-                <td className="px-5 py-3.5 font-mono text-xs font-semibold text-slate-900">
-                  {row.format}
-                </td>
-                <td className="px-5 py-3.5 font-mono text-xs text-slate-500">{row.extensions}</td>
-                <td className="px-5 py-3.5 text-xs text-slate-700">{row.stage1}</td>
-                <td className="px-5 py-3.5 text-xs text-slate-600">{row.stage2}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="space-y-6">
+        {FORMAT_GROUPS.map((group) => (
+          <div key={group.title} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div className="border-b border-slate-200 px-5 py-4">
+              <h2 className="font-display text-sm font-semibold text-slate-900">{group.title}</h2>
+              <p className="mt-0.5 text-xs text-slate-500">{group.subtitle}</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                    <th className="px-5 py-3">Format</th>
+                    <th className="px-5 py-3">Extensions</th>
+                    <th className="px-5 py-3">Stage 1: Conversion</th>
+                    <th className="px-5 py-3">Stage 2: Combining</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {group.rows.map((row) => (
+                    <tr key={row.format} className="hover:bg-slate-50/60">
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
+                        {row.format}
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-slate-500 whitespace-nowrap">
+                        {row.extensions}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-slate-700">{row.stage1}</td>
+                      <td className="px-5 py-3.5 text-xs text-slate-600">{row.stage2}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 rounded-xl border border-slate-200 bg-white p-6">
+      <div className="grid gap-6 sm:grid-cols-3 rounded-xl border border-slate-200 bg-white p-6">
         <div>
           <h2 className="font-display text-sm font-semibold text-slate-900">
-            Two-stage image handling
+            Selectable vector PDFs
           </h2>
           <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-            Images are never dumped blindly into an output stream. Each image is first converted
-            into a real single-page PDF using your chosen page size (A4, US Letter, or original
-            image dimensions), orientation, and margins, and then merged sequentially with your PDF
-            documents.
+            Office documents, LibreOffice archives, spreadsheets, presentations, and markup files
+            render directly to crisp vector PDF text rather than blurry raster screenshots.
           </p>
         </div>
         <div>
           <h2 className="font-display text-sm font-semibold text-slate-900">
-            Private client-side architecture
+            Smart local compression
           </h2>
           <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-            All PDF parsing, canvas rasterization, and binary PDF assembly happen locally via
-            JavaScript in your browser tab. Temporary preview URLs are revoked automatically when
-            items are removed or replaced.
+            Re-encodes images and embedded PDF JPEG streams at your chosen quality and max
+            resolution while preserving selectable vector text and guarding against file inflation.
+          </p>
+        </div>
+        <div>
+          <h2 className="font-display text-sm font-semibold text-slate-900">
+            Private client-side execution
+          </h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+            All OOXML/ODF parsing, PDF pagination, canvas rasterization, and binary assembly happen
+            locally in your browser tab. Temporary preview URLs are revoked automatically.
           </p>
         </div>
       </div>
