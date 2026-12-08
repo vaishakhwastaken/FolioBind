@@ -12,7 +12,7 @@ function resolveSiteUrl(): string {
       ? process.env.SITE_URL
       : undefined;
 
-  return (fromVite || fromNode || 'https://foliobind.com').replace(/\/+$/, '');
+  return (fromVite || fromNode || 'https://www.foliobind.tech').replace(/\/+$/, '');
 }
 
 export const SITE_URL = resolveSiteUrl();

@@ -57,8 +57,8 @@ export default defineConfig(() => {
             ].join('\n    ');
 
             let html = template.replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, head);
-            if (SITE_URL !== 'https://foliobind.com') {
-              html = html.replaceAll('https://foliobind.com', SITE_URL);
+            if (SITE_URL !== 'https://www.foliobind.tech') {
+              html = html.replaceAll('https://www.foliobind.tech', SITE_URL);
             }
 
             const outDir =
@@ -81,10 +81,10 @@ export default defineConfig(() => {
           fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap);
 
           const robotsPath = path.join(distDir, 'robots.txt');
-          if (fs.existsSync(robotsPath) && SITE_URL !== 'https://foliobind.com') {
+          if (fs.existsSync(robotsPath) && SITE_URL !== 'https://www.foliobind.tech') {
             const robots = fs
               .readFileSync(robotsPath, 'utf8')
-              .replaceAll('https://foliobind.com', SITE_URL);
+              .replaceAll('https://www.foliobind.tech', SITE_URL);
             fs.writeFileSync(robotsPath, robots);
           }
         },
