@@ -109,7 +109,7 @@ export function FormatsView({ onBackToCombiner, onSelectView }: FormatsViewProps
             Guide &amp; supported formats
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            All conversion, compression, and merging runs locally in your browser—nothing is
+            All conversion, compression, and merging runs locally in your browser. Nothing is
             uploaded.
           </p>
         </div>

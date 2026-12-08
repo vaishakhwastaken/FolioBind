@@ -2,7 +2,7 @@
   <img src="public/foliobind.svg" alt="FolioBind logo" width="72" height="72" />
   <h1>FolioBind</h1>
   <p>
-    <strong>Merge, convert, and compress PDFs, Office documents, and images — 100% privately in your browser.</strong>
+    <strong>Merge, convert, and compress PDFs, Office documents, and images, 100% privately in your browser.</strong>
   </p>
   <p>
     <a href="https://foliobind.tech"><strong>Live App (foliobind.tech)</strong></a> ·
@@ -16,12 +16,12 @@
 
 ## Why FolioBind?
 
-Most online PDF tools upload your contracts, invoices, IDs, and spreadsheets to remote servers. **FolioBind runs 100% client-side inside your browser tab.** Every parser, converter, compressor, and PDF merger executes locally on your device — **your files never leave your computer or phone.**
+Most online PDF tools upload your contracts, invoices, IDs, and spreadsheets to remote servers. **FolioBind runs 100% client-side inside your browser tab.** Every parser, converter, compressor, and PDF merger executes locally on your device, so **your files never leave your computer or phone.**
 
 - **Zero uploads:** No backend storage, no cloud file processing, no account or sign-up.
 - **Selectable vector PDFs:** Word, Excel, PowerPoint, LibreOffice, Markdown, HTML, RTF, and CSV files render to crisp vector PDF text rather than blurry screenshots.
 - **Smart compression:** Re-encodes images and embedded PDF JPEG streams with an inflation guard so files are never saved larger than the original.
-- **Installable PWA:** Works on desktop and mobile and can run offline once loaded.
+- **Installable web app:** Works on desktop and mobile browsers and can be installed to your home screen as a PWA.
 
 ---
 
@@ -84,7 +84,7 @@ Dropped Files (PDF / Office / Markup / Images)
 
 - **Code-splitting & lazy loading:** Heavy libraries (`pdf-lib`, `xlsx`, `mammoth`, `jszip`) and secondary views (`ConverterView`, `CompressorView`, `OutputPreviewView`, `FormatsView`) are dynamically imported on demand so the initial page load stays fast.
 - **Per-route SEO prerendering:** A custom Vite build plugin (`seo-prerender-heads` in `vite.config.ts`) outputs dedicated HTML entry points (`dist/convert-to-pdf/index.html`, `dist/compress-pdf/index.html`, `dist/supported-formats/index.html`) with route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, Open Graph, and Twitter Card tags, plus an up-to-date `dist/sitemap.xml`.
-- **PWA & mobile optimization:** Includes a service worker (`public/sw.js`) for offline caching, a web app manifest (`public/site.webmanifest`) with app shortcuts, locked mobile viewport gestures, and non-draggable stacked mobile layouts on the Guide page.
+- **PWA & mobile optimization:** Includes a service worker (`public/sw.js`), a web app manifest (`public/site.webmanifest`) with app shortcuts, locked mobile viewport gestures, and non-draggable stacked mobile layouts on the Guide page.
 
 ---
 
@@ -106,7 +106,7 @@ FolioBind/
 │   ├── favicon.ico / icon-*.png      # Raster favicons & PWA icons
 │   ├── og-image.png                  # 1200×630 social link preview card
 │   ├── site.webmanifest              # PWA manifest & shortcuts
-│   ├── sw.js                         # Offline caching service worker
+│   ├── sw.js                         # Service worker
 │   ├── robots.txt                    # Crawler rules
 │   ├── sitemap.xml                   # XML sitemap
 │   └── llms.txt                      # Plain-text summary for AI search

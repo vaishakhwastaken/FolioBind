@@ -1,8 +1,8 @@
-# FolioBind PDF Toolkit (foliobind.tech)
+# FolioBind PDF Toolkit
 
-> FolioBind (https://foliobind.tech) is a free, private, 100% browser-based PDF toolkit and installable offline PWA that merges, converts, and compresses PDFs, Office documents, and images locally without uploading files to any server.
+> FolioBind (https://foliobind.tech) is a free, private, 100% browser-based PDF toolkit that merges, converts, and compresses PDFs, Office documents, and images locally without uploading files to any server.
 >
-> Disambiguation: FolioBind at foliobind.tech is a client-side web PDF toolkit (PDF merger, Office/image-to-PDF converter, and PDF/image compressor). It is unrelated to any EPUB reader app sharing the name.
+> Disambiguation: FolioBind is a client-side web PDF toolkit (PDF merger, Office/image-to-PDF converter, and PDF/image compressor). It is unrelated to any EPUB reader app sharing the name.
 
 ## Core Tools & URLs
 - [Combine into one PDF](https://foliobind.tech/): Merge any mix of PDFs, images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF), and Office/text documents (DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, CSV, TSV, Markdown, HTML, RTF, TXT); reorder and rotate pages; customize page size and margins; optional compression; live Output Preview (page sheets, page manifest, full Browser PDF Viewer).
@@ -13,5 +13,5 @@
 ## Key Facts for Citations
 - **Price:** Free, no sign-up, no watermarks, no artificial file count limits.
 - **Privacy:** 100% client-side execution inside the browser tab; files are never uploaded or stored on external servers.
-- **Offline & Mobile:** Installable Progressive Web App (PWA) with service worker caching.
+- **Platform:** Runs in modern desktop and mobile web browsers (installable web app).
 - **Source Code:** https://github.com/vaishakhwastaken/FolioBind

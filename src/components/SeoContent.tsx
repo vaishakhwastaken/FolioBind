@@ -25,7 +25,7 @@ const WORKFLOW_STEPS = [
   {
     title: 'Process and download locally',
     detail:
-      'Merge, convert, or compress everything right inside your browser tab—with selectable vector text and zero server uploads.',
+      'Merge, convert, or compress everything right inside your browser tab with selectable vector text and zero server uploads.',
   },
 ];
 
@@ -91,9 +91,8 @@ export function GuideOverview({ onSelectView }: GuideOverviewProps) {
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
             Unlike cloud PDF tools that upload your contracts, invoices, or scans to remote servers,
-            FolioBind (foliobind.tech) runs 100% client-side in your browser tab and works offline
-            as an installable PWA. Every image conversion, Office document render, compression pass,
-            and PDF merge happens locally on your device.
+            FolioBind runs 100% client-side in your browser tab. Every image conversion, Office
+            document render, compression pass, and PDF merge happens locally on your device.
           </p>
         </div>
 

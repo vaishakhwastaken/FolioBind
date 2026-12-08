@@ -86,21 +86,21 @@ export const COMPRESSION_PRESETS_TABLE: CompressionPresetRow[] = [
     quality: '85%',
     maxDimension: '2400 px',
     bestFor:
-      'High-fidelity archiving with gentle reduction, optional metadata stripping, sharp vector text, and no-inflation guarantee.',
+      'High-fidelity archiving with gentle reduction, optional metadata stripping, sharp vector text, and a no-inflation guarantee.',
   },
   {
     preset: 'Balanced',
     quality: '70%',
     maxDimension: '1800 px',
     bestFor:
-      'Everyday sharing and web uploads—strong size savings while preserving crisp readability, vector text, and no inflation.',
+      'Everyday sharing and web uploads. Strong size savings while preserving crisp readability, vector text, and no inflation.',
   },
   {
     preset: 'Maximum',
     quality: '48%',
     maxDimension: '1280 px',
     bestFor:
-      'Tight email attachment limits—smallest possible file size with metadata stripped and automatic protection against file inflation.',
+      'Tight email attachment limits. Smallest possible file size with metadata stripped and automatic protection against file inflation.',
   },
 ];
 
@@ -108,12 +108,12 @@ const CORE_FAQS: SeoFaqItem[] = [
   {
     question: 'Does FolioBind upload my files to a server?',
     answer:
-      'No. FolioBind runs 100% client-side inside your web browser—every PDF merge, Office conversion, and compression pass happens locally on your device with zero server uploads.',
+      'No. FolioBind runs 100% client-side inside your web browser. Every PDF merge, Office conversion, and compression pass happens locally on your device with zero server uploads.',
   },
   {
-    question: 'Can I merge Word, Excel, PowerPoint, and images into one PDF offline?',
+    question: 'Can I merge Word, Excel, PowerPoint, and images into one PDF locally?',
     answer:
-      'Yes. Once loaded or installed as an offline PWA, FolioBind converts DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, CSV, TSV, Markdown, HTML, RTF, TXT, and images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF) and combines them with existing PDFs completely offline.',
+      'Yes. FolioBind converts DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, CSV, TSV, Markdown, HTML, RTF, TXT, and images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF) directly in your browser and combines them with existing PDFs.',
   },
   {
     question: 'Does FolioBind compress PDFs without blurring text or increasing file size?',
@@ -123,12 +123,12 @@ const CORE_FAQS: SeoFaqItem[] = [
   {
     question: 'How does FolioBind compare to server-based tools like iLovePDF or Smallpdf?',
     answer:
-      'Server-based tools like iLovePDF and Smallpdf upload your documents to remote cloud servers and often limit free tasks or require accounts. FolioBind (foliobind.tech) is completely free, requires no sign-up, processes everything locally in your browser with zero uploads, and works offline as a PWA.',
+      'Server-based tools like iLovePDF and Smallpdf upload your documents to remote cloud servers and often limit free tasks or require accounts. FolioBind is completely free, requires no sign-up, and processes everything locally in your browser with zero uploads.',
   },
   {
-    question: 'Is FolioBind (foliobind.tech) an EPUB reader?',
+    question: 'Is FolioBind an EPUB reader?',
     answer:
-      'No. FolioBind at foliobind.tech is a free, browser-based PDF toolkit for merging, converting, and compressing documents and images, and is unrelated to any EPUB reader app.',
+      'No. FolioBind is a free, browser-based PDF toolkit for merging, converting, and compressing documents and images, and is unrelated to any EPUB reader app.',
   },
 ];
 
@@ -141,57 +141,57 @@ const CONVERTER_EXTRA_FAQ: SeoFaqItem = {
 const COMPRESSOR_EXTRA_FAQ: SeoFaqItem = {
   question: 'What is the difference between Light, Balanced, and Maximum compression presets?',
   answer:
-    'Light (85% quality, 2400 px max) prioritizes maximum visual fidelity, Balanced (70%, 1800 px) delivers strong savings for daily sharing, and Maximum (48%, 1280 px) targets strict email attachment limits—all with optional metadata stripping, sharp vector text, and a no-inflation guarantee.',
+    'Light (85% quality, 2400 px max) prioritizes maximum visual fidelity, Balanced (70%, 1800 px) delivers strong savings for daily sharing, and Maximum (48%, 1280 px) targets strict email attachment limits. Every preset supports optional metadata stripping, keeps vector text sharp, and includes a no-inflation guarantee.',
 };
 
 export const SEO_ROUTES: SeoRoute[] = [
   {
     view: 'combiner',
     path: '/',
-    title: 'FolioBind (foliobind.tech) — Free, Private Browser-Based PDF Toolkit',
+    title: 'FolioBind | Free, Private Browser-Based PDF Toolkit',
     description:
-      'Merge PDFs, images, Word, Excel, PowerPoint, and text files into one PDF directly in your browser. 100% private, zero server uploads, and works offline as a PWA.',
+      'Merge PDFs, images, Word, Excel, PowerPoint, and text files into one PDF right in your browser. Free, private, and files are never uploaded.',
     h1: 'Combine PDFs, Office docs, and images into one PDF',
     summaryHeading: 'About FolioBind PDF Combiner',
     summary:
-      'FolioBind (foliobind.tech) is a free, private, 100% browser-based PDF toolkit that merges PDFs, images, and Office or text documents into one unified PDF with live Output Preview and zero server uploads. All conversion, page ordering, rotation, and optional compression run locally on your device, and FolioBind works offline as an installable PWA.',
+      'FolioBind is a free, private, 100% browser-based PDF toolkit that merges PDFs, images, and Office or text documents into one unified PDF with live Output Preview and zero server uploads. All conversion, page ordering, rotation, and optional compression run locally on your device.',
     faqs: CORE_FAQS,
   },
   {
     view: 'converter',
     path: '/convert-to-pdf/',
-    title: 'Convert Documents to PDF Locally — FolioBind (foliobind.tech)',
+    title: 'Convert Documents to PDF Locally | FolioBind',
     description:
-      'Batch-convert Word, Excel, PowerPoint, LibreOffice, CSV, Markdown, HTML, RTF, and TXT into clean, selectable vector PDFs right in your browser with zero uploads.',
+      'Batch-convert Word, Excel, PowerPoint, LibreOffice, CSV, Markdown, HTML, RTF, and TXT into clean, selectable vector PDFs in your browser with zero uploads.',
     h1: 'Convert documents, sheets, and slides to PDF',
     summaryHeading: 'About FolioBind Document-to-PDF Converter',
     summary:
-      'FolioBind (foliobind.tech) batch-converts Microsoft Office, LibreOffice, spreadsheet, and markup or text files into clean, selectable vector PDFs directly inside your web browser with zero server uploads. Everything runs 100% locally on your device and continues working offline once installed as a Progressive Web App (PWA).',
+      'FolioBind batch-converts Microsoft Office, LibreOffice, spreadsheet, and markup or text files into clean, selectable vector PDFs directly inside your web browser with zero server uploads. Everything runs 100% locally on your device.',
     faqs: [CONVERTER_EXTRA_FAQ, ...CORE_FAQS],
   },
   {
     view: 'compressor',
     path: '/compress-pdf/',
-    title: 'Compress PDFs & Images Offline in Browser — FolioBind (foliobind.tech)',
+    title: 'Compress PDFs & Images in Your Browser | FolioBind',
     description:
       'Shrink PDF and image file sizes privately in your browser using Light, Balanced, or Maximum presets. Strips metadata, keeps text sharp, and never inflates files.',
     h1: 'Compress PDFs and images locally',
     summaryHeading: 'About FolioBind PDF & Image Compressor',
     summary:
-      'FolioBind (foliobind.tech) shrinks PDF and image file sizes right in your browser using Light, Balanced, Maximum, or custom presets while stripping optional metadata, preserving sharp vector text, and guaranteeing files are never inflated. All compression runs 100% client-side with zero server uploads and works offline as an installable PWA.',
+      'FolioBind shrinks PDF and image file sizes right in your browser using Light, Balanced, Maximum, or custom presets while stripping optional metadata, preserving sharp vector text, and guaranteeing files are never inflated. All compression runs 100% client-side with zero server uploads.',
     faqs: [COMPRESSOR_EXTRA_FAQ, ...CORE_FAQS],
     showCompressionPresets: true,
   },
   {
     view: 'formats',
     path: '/supported-formats/',
-    title: 'Guide, Supported Formats & FAQ — FolioBind (foliobind.tech)',
+    title: 'Guide, Supported Formats & FAQ | FolioBind',
     description:
-      'Full guide to FolioBind (foliobind.tech), the free browser-based PDF toolkit & offline PWA. View supported PDF, Office, LibreOffice, markup, and image formats plus FAQs.',
+      'Explore every PDF, Office, LibreOffice, markup, and image format FolioBind supports, plus compression presets and frequently asked questions.',
     h1: 'Guide & supported formats',
-    summaryHeading: 'About FolioBind (foliobind.tech)',
+    summaryHeading: 'About FolioBind',
     summary:
-      'FolioBind (foliobind.tech) is a free, private, 100% browser-based PDF toolkit for merging, converting, and compressing PDFs, Office documents, and images locally with zero server uploads. It runs entirely inside your browser tab and works offline as an installable Progressive Web App (PWA).',
+      'FolioBind is a free, private, 100% browser-based PDF toolkit for merging, converting, and compressing PDFs, Office documents, and images locally with zero server uploads. Everything runs directly inside your browser tab.',
     faqs: CORE_FAQS,
     showCompressionPresets: true,
   },
@@ -206,7 +206,7 @@ export function buildWebApplicationSchema(siteUrl: string = SITE_URL): Record<st
     alternateName: 'FolioBind PDF Toolkit',
     url: siteUrl,
     applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any (Web Browser, Offline PWA)',
+    operatingSystem: 'Any (Web Browser)',
     browserRequirements: 'Requires modern web browser with JavaScript enabled',
     isAccessibleForFree: true,
     offers: {
@@ -215,15 +215,15 @@ export function buildWebApplicationSchema(siteUrl: string = SITE_URL): Record<st
       priceCurrency: 'USD',
     },
     description:
-      'FolioBind (foliobind.tech) is a free, private, 100% browser-based PDF toolkit that merges, converts, and compresses documents and images without uploading files to any server. Works offline as an installable PWA.',
+      'FolioBind is a free, private, 100% browser-based PDF toolkit that merges, converts, and compresses documents and images locally without uploading files to any server.',
     disambiguatingDescription:
-      'Free browser-based PDF toolkit (PDF merger, Office/image-to-PDF converter, and PDF/image compressor) at foliobind.tech, unrelated to any EPUB reader app.',
+      'Free browser-based PDF toolkit (PDF merger, Office/image-to-PDF converter, and PDF/image compressor), unrelated to any EPUB reader app.',
     featureList: [
       'Combine PDFs, images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF), and Office/text documents into a single PDF',
       'Batch-convert Office (.docx, .xlsx, .xls, .pptx), LibreOffice (.odt, .ods, .odp), CSV, Markdown, HTML, RTF, and TXT to selectable vector PDFs',
       'Compress PDFs and images with Light, Balanced, and Maximum presets or custom sliders, stripping metadata without inflating file size',
       'Live visual Output Preview with page sheets, full PDF viewer, and page manifest',
-      '100% client-side processing with zero server uploads and offline PWA support',
+      '100% client-side processing with zero server uploads',
     ],
     sameAs: ['https://github.com/vaishakhwastaken/FolioBind'],
   };
