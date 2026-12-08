@@ -1,41 +1,32 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { TopBar } from './components/TopBar';
 import { DropZone } from './components/DropZone';
 import { QueueList } from './components/QueueList';
 import { InspectorPanel } from './components/InspectorPanel';
-import { ConverterView } from './components/ConverterView';
-import { CompressorView } from './components/CompressorView';
-import { OutputPreviewView } from './components/OutputPreviewView';
-import { FormatsView } from './components/FormatsView';
 import {
   buildConvertedPdfFilename,
   classifyFile,
-  convertImageBytesToPdf,
   getDocumentCategoryLabel,
-  mergePdfDocuments,
   reorderItems,
   rotateDegrees,
   sanitizeOutputFilename,
-  type MergeSourceEntry,
-} from './lib/pdfPipeline';
-import {
-  createSampleBundleFiles,
-  inspectImageFile,
-  inspectPdfFile,
-  prepareImageBytesForPdf,
-} from './lib/browserMedia';
-import {
-  convertDocumentBytesToPdf,
-  createSampleOfficeFiles,
-  inspectDocumentBytes,
-} from './lib/documentConverter';
-import { COMPRESSION_PRESETS } from './lib/compression';
-import {
-  compressImageInBrowser,
-  compressPdfInBrowser,
-  createCompressorSampleFiles,
-  prepareCompressedImageBytesForPdf,
-} from './lib/browserCompression';
+} from './lib/fileHelpers';
+import { COMPRESSION_PRESETS } from './lib/compressionPresets';
+import { SITE_URL, routeForView, viewFromPath } from './lib/seoRoutes';
+import type { MergeSourceEntry } from './lib/pdfPipeline';
+
+const ConverterView = lazy(() =>
+  import('./components/ConverterView').then((m) => ({ default: m.ConverterView })),
+);
+const CompressorView = lazy(() =>
+  import('./components/CompressorView').then((m) => ({ default: m.CompressorView })),
+);
+const OutputPreviewView = lazy(() =>
+  import('./components/OutputPreviewView').then((m) => ({ default: m.OutputPreviewView })),
+);
+const FormatsView = lazy(() =>
+  import('./components/FormatsView').then((m) => ({ default: m.FormatsView })),
+);
 import type {
   AppView,
   CombinerCompressionSettings,
@@ -67,7 +58,41 @@ function createId(prefix: string): string {
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<AppView>('combiner');
+  const [activeView, setActiveView] = useState<AppView>(() =>
+    typeof window !== 'undefined' ? viewFromPath(window.location.pathname) : 'combiner',
+  );
+
+  // Keep URL, document title, canonical, and Open Graph tags synced with activeView
+  useEffect(() => {
+    const route = routeForView(activeView);
+    if (!route) return;
+
+    const currentPath = window.location.pathname.endsWith('/')
+      ? window.location.pathname
+      : `${window.location.pathname}/`;
+    if (currentPath !== route.path) {
+      window.history.pushState({ view: activeView }, '', route.path);
+    }
+
+    const fullUrl = `${SITE_URL}${route.path}`;
+    document.title = route.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', route.description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', fullUrl);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', fullUrl);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', route.title);
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute('content', route.description);
+  }, [activeView]);
+
+  // Support browser back/forward navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveView(viewFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   const [items, setItems] = useState<QueuedItem[]>([]);
   const [filter, setFilter] = useState<QueueFilter>('all');
   const [outputFilename, setOutputFilename] = useState('combined-document.pdf');
@@ -228,6 +253,7 @@ export default function App() {
 
       try {
         if (classification.kind === 'pdf') {
+          const { inspectPdfFile } = await import('./lib/browserMedia');
           const inspected = await inspectPdfFile(file);
           newItems.push({
             id: createId('pdf'),
@@ -246,6 +272,7 @@ export default function App() {
         } else if (classification.kind === 'document') {
           const buffer = await file.arrayBuffer();
           const rawBytes = new Uint8Array(buffer);
+          const { inspectDocumentBytes } = await import('./lib/documentConverter');
           const inspected = await inspectDocumentBytes(rawBytes, classification.format, file.name);
           newItems.push({
             id: createId('doc'),
@@ -261,6 +288,7 @@ export default function App() {
             conversionStatus: 'pending',
           });
         } else {
+          const { inspectImageFile } = await import('./lib/browserMedia');
           const inspected = await inspectImageFile(file);
           newItems.push({
             id: createId('img'),
@@ -311,6 +339,7 @@ export default function App() {
     setIntakeErrors([]);
     setCombineError(null);
     try {
+      const { createSampleBundleFiles } = await import('./lib/browserMedia');
       const sampleFiles = await createSampleBundleFiles();
       await ingestFiles(sampleFiles);
     } catch (err) {
@@ -377,6 +406,7 @@ export default function App() {
               ...item,
               conversionStatus: 'pending',
               convertedPdfBytes: undefined,
+              pagePreviewUrls: undefined,
               conversionError: undefined,
             }
           : item
@@ -396,6 +426,7 @@ export default function App() {
               ...item,
               conversionStatus: 'pending',
               convertedPdfBytes: undefined,
+              pagePreviewUrls: undefined,
               conversionError: undefined,
             }
           : item
@@ -418,6 +449,7 @@ export default function App() {
               ...item,
               conversionStatus: 'pending',
               convertedPdfBytes: undefined,
+              pagePreviewUrls: undefined,
               conversionError: undefined,
             }
           : item
@@ -442,11 +474,15 @@ export default function App() {
 
     // Map of item id -> standalone PDF bytes ready for Stage 2 merging
     const resolvedPdfMap = new Map<string, Uint8Array>();
+    const resolvedPagePreviewsMap = new Map<string, string[]>();
     for (const item of currentQueue) {
       if (item.kind === 'pdf') {
         resolvedPdfMap.set(item.id, item.rawBytes);
       } else if (item.convertedPdfBytes) {
         resolvedPdfMap.set(item.id, item.convertedPdfBytes);
+        if (item.pagePreviewUrls) {
+          resolvedPagePreviewsMap.set(item.id, item.pagePreviewUrls);
+        }
       }
     }
 
@@ -478,6 +514,7 @@ export default function App() {
 
         try {
           if (item.kind === 'document') {
+            const { convertDocumentBytesToPdf } = await import('./lib/documentConverter');
             const converted = await convertDocumentBytesToPdf(
               item.rawBytes,
               item.format,
@@ -485,6 +522,9 @@ export default function App() {
               documentSettings
             );
             resolvedPdfMap.set(item.id, converted.pdfBytes);
+            if (converted.pagePreviewUrls) {
+              resolvedPagePreviewsMap.set(item.id, converted.pagePreviewUrls);
+            }
             completedSteps += 1;
 
             setItems((prev) =>
@@ -494,6 +534,7 @@ export default function App() {
                       ...row,
                       conversionStatus: 'converted',
                       convertedPdfBytes: converted.pdfBytes,
+                      pagePreviewUrls: converted.pagePreviewUrls,
                       pageCount: converted.pageCount,
                       structureSummary: converted.structureSummary,
                     }
@@ -501,15 +542,21 @@ export default function App() {
               )
             );
           } else {
-            const prepared = isCompressionOn
-              ? await prepareCompressedImageBytesForPdf(
-                  item.rawBytes,
-                  item.format,
-                  item.mimeType,
-                  combinerCompression
-                )
-              : await prepareImageBytesForPdf(item.rawBytes, item.format, item.mimeType);
+            let prepared;
+            if (isCompressionOn) {
+              const { prepareCompressedImageBytesForPdf } = await import('./lib/browserCompression');
+              prepared = await prepareCompressedImageBytesForPdf(
+                item.rawBytes,
+                item.format,
+                item.mimeType,
+                combinerCompression
+              );
+            } else {
+              const { prepareImageBytesForPdf } = await import('./lib/browserMedia');
+              prepared = await prepareImageBytesForPdf(item.rawBytes, item.format, item.mimeType);
+            }
 
+            const { convertImageBytesToPdf } = await import('./lib/pdfPipeline');
             const converted = await convertImageBytesToPdf(
               prepared.bytes,
               prepared.embedFormat,
@@ -570,10 +617,12 @@ export default function App() {
           pdfBytes,
           rotation: item.rotation,
           previewUrl: item.previewUrl,
+          pagePreviewUrls: resolvedPagePreviewsMap.get(item.id) ?? item.pagePreviewUrls,
         };
       });
 
       const finalFilename = sanitizeOutputFilename(outputFilename);
+      const { mergePdfDocuments } = await import('./lib/pdfPipeline');
       const mergeResult = await mergePdfDocuments(mergeEntries, {
         title: finalFilename.replace(/\.pdf$/i, ''),
       });
@@ -590,6 +639,7 @@ export default function App() {
           current: completedSteps,
           total: totalSteps,
         });
+        const { compressPdfInBrowser } = await import('./lib/browserCompression');
         const optimized = await compressPdfInBrowser(finalBytes, finalFilename, {
           quality: combinerCompression.quality,
           maxDimension: combinerCompression.maxDimension,
@@ -703,6 +753,7 @@ export default function App() {
       try {
         const buffer = await file.arrayBuffer();
         const rawBytes = new Uint8Array(buffer);
+        const { inspectDocumentBytes } = await import('./lib/documentConverter');
         const inspected = await inspectDocumentBytes(rawBytes, classification.format, file.name);
         newItems.push({
           id: createId('conv'),
@@ -744,6 +795,7 @@ export default function App() {
     setIsLoadingConverterSamples(true);
     setConverterErrors([]);
     try {
+      const { createSampleOfficeFiles } = await import('./lib/documentConverter');
       const sampleFiles = await createSampleOfficeFiles();
       await ingestConverterFiles(sampleFiles);
     } catch (err) {
@@ -789,6 +841,7 @@ export default function App() {
       );
 
       try {
+        const { convertDocumentBytesToPdf } = await import('./lib/documentConverter');
         const output = await convertDocumentBytesToPdf(
           item.rawBytes,
           item.format,
@@ -937,6 +990,7 @@ export default function App() {
 
       try {
         if (classification.kind === 'pdf') {
+          const { inspectPdfFile } = await import('./lib/browserMedia');
           const inspected = await inspectPdfFile(file);
           newItems.push({
             id: createId('cpdf'),
@@ -950,6 +1004,7 @@ export default function App() {
             status: 'idle',
           });
         } else {
+          const { inspectImageFile } = await import('./lib/browserMedia');
           const inspected = await inspectImageFile(file);
           newItems.push({
             id: createId('cimg'),
@@ -994,6 +1049,7 @@ export default function App() {
     setIsLoadingCompressorSamples(true);
     setCompressorErrors([]);
     try {
+      const { createCompressorSampleFiles } = await import('./lib/browserCompression');
       const sampleFiles = await createCompressorSampleFiles();
       await ingestCompressorFiles(sampleFiles);
     } catch (err) {
@@ -1046,6 +1102,9 @@ export default function App() {
       );
 
       try {
+        const { compressPdfInBrowser, compressImageInBrowser } = await import(
+          './lib/browserCompression'
+        );
         const result =
           item.kind === 'pdf'
             ? await compressPdfInBrowser(item.rawBytes, item.name, compressorSettings)
@@ -1299,72 +1358,100 @@ export default function App() {
           </div>
         )}
 
-        {activeView === 'converter' && (
-          <ConverterView
-            items={converterItems}
-            settings={documentSettings}
-            onSettingsChange={handleDocumentSettingsChange}
-            progress={converterProgress}
-            errors={converterErrors}
-            onDismissErrors={() => setConverterErrors([])}
-            isIngesting={isConverterIngesting}
-            isLoadingSamples={isLoadingConverterSamples}
-            onFilesDropped={ingestConverterFiles}
-            onSelectFilesClick={triggerConverterPicker}
-            onLoadSampleFiles={handleLoadConverterSamples}
-            onConvertAll={handleConvertAll}
-            onRemoveItem={handleRemoveConverterItem}
-            onClearAll={handleClearConverter}
-            onDownloadItem={handleDownloadConvertedItem}
-            onDownloadAll={handleDownloadAllConverted}
-            onSendToCombiner={handleSendConvertedToCombiner}
-            onSendToCompressor={handleSendConvertedToCompressor}
-            isStale={isConverterStale}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="py-12 text-center text-sm text-slate-500">Loading workspace…</div>
+          }
+        >
+          {activeView === 'converter' && (
+            <ConverterView
+              items={converterItems}
+              settings={documentSettings}
+              onSettingsChange={handleDocumentSettingsChange}
+              progress={converterProgress}
+              errors={converterErrors}
+              onDismissErrors={() => setConverterErrors([])}
+              isIngesting={isConverterIngesting}
+              isLoadingSamples={isLoadingConverterSamples}
+              onFilesDropped={ingestConverterFiles}
+              onSelectFilesClick={triggerConverterPicker}
+              onLoadSampleFiles={handleLoadConverterSamples}
+              onConvertAll={handleConvertAll}
+              onRemoveItem={handleRemoveConverterItem}
+              onClearAll={handleClearConverter}
+              onDownloadItem={handleDownloadConvertedItem}
+              onDownloadAll={handleDownloadAllConverted}
+              onSendToCombiner={handleSendConvertedToCombiner}
+              onSendToCompressor={handleSendConvertedToCompressor}
+              isStale={isConverterStale}
+            />
+          )}
 
-        {activeView === 'compressor' && (
-          <CompressorView
-            items={compressorItems}
-            settings={compressorSettings}
-            onSettingsChange={handleCompressorSettingsChange}
-            progress={compressorProgress}
-            errors={compressorErrors}
-            onDismissErrors={() => setCompressorErrors([])}
-            isIngesting={isCompressorIngesting}
-            isLoadingSamples={isLoadingCompressorSamples}
-            onFilesDropped={ingestCompressorFiles}
-            onSelectFilesClick={triggerCompressorPicker}
-            onLoadSampleFiles={handleLoadCompressorSamples}
-            onCompressAll={handleCompressAll}
-            onRemoveItem={handleRemoveCompressorItem}
-            onClearAll={handleClearCompressor}
-            onDownloadItem={handleDownloadCompressedItem}
-            onDownloadAll={handleDownloadAllCompressed}
-            onSendToCombiner={handleSendCompressedToCombiner}
-            isStale={isCompressorStale}
-          />
-        )}
+          {activeView === 'compressor' && (
+            <CompressorView
+              items={compressorItems}
+              settings={compressorSettings}
+              onSettingsChange={handleCompressorSettingsChange}
+              progress={compressorProgress}
+              errors={compressorErrors}
+              onDismissErrors={() => setCompressorErrors([])}
+              isIngesting={isCompressorIngesting}
+              isLoadingSamples={isLoadingCompressorSamples}
+              onFilesDropped={ingestCompressorFiles}
+              onSelectFilesClick={triggerCompressorPicker}
+              onLoadSampleFiles={handleLoadCompressorSamples}
+              onCompressAll={handleCompressAll}
+              onRemoveItem={handleRemoveCompressorItem}
+              onClearAll={handleClearCompressor}
+              onDownloadItem={handleDownloadCompressedItem}
+              onDownloadAll={handleDownloadAllCompressed}
+              onSendToCombiner={handleSendCompressedToCombiner}
+              isStale={isCompressorStale}
+            />
+          )}
 
-        {activeView === 'preview' && (
-          <OutputPreviewView
-            mergedOutput={mergedOutput}
-            imageSettings={imageSettings}
-            isOutputStale={isOutputStale}
-            onBackToCombiner={() => setActiveView('combiner')}
-            onDownload={handleDownloadMerged}
-          />
-        )}
+          {activeView === 'preview' && (
+            <OutputPreviewView
+              mergedOutput={mergedOutput}
+              imageSettings={imageSettings}
+              isOutputStale={isOutputStale}
+              onBackToCombiner={() => setActiveView('combiner')}
+              onDownload={handleDownloadMerged}
+            />
+          )}
 
-        {activeView === 'formats' && (
-          <FormatsView onBackToCombiner={() => setActiveView('combiner')} />
-        )}
+          {activeView === 'formats' && (
+            <FormatsView
+              onBackToCombiner={() => setActiveView('combiner')}
+              onSelectView={setActiveView}
+            />
+          )}
+        </Suspense>
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
-          <span>FolioBind · Local client-side PDF converter, combiner &amp; compressor</span>
-          <span>Files stay in your browser — nothing is uploaded</span>
+        <div className="mx-auto flex max-w-[1360px] items-center justify-center px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2">
+            <img
+              src="/foliobind.svg"
+              alt=""
+              aria-hidden="true"
+              width={20}
+              height={20}
+              className="h-5 w-5 rounded shrink-0"
+            />
+            <span>
+              Made with 💗 by{' '}
+              <a
+                href="https://github.com/vaishakhwastaken"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-slate-700 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-blue-700 hover:decoration-blue-700"
+              >
+                vaishakhwastaken
+              </a>
+            </span>
+          </span>
         </div>
       </footer>
     </div>

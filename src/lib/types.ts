@@ -92,6 +92,7 @@ export interface QueuedItem {
   pageWidthPt?: number;
   pageHeightPt?: number;
   previewUrl?: string;
+  pagePreviewUrls?: string[];
   rawBytes: Uint8Array;
   rotation: RotationDegrees;
   conversionStatus: ConversionStatus;
@@ -144,6 +145,7 @@ export interface CompressorItem {
   widthPx?: number;
   heightPx?: number;
   previewUrl?: string;
+  pagePreviewUrls?: string[];
   rawBytes: Uint8Array;
   status: 'idle' | 'compressing' | 'done' | 'error';
   result?: CompressedFileResult;

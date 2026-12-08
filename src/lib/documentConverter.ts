@@ -59,6 +59,7 @@ export interface DocumentConversionOutput {
   pdfBytes: Uint8Array;
   pageCount: number;
   structureSummary: string;
+  pagePreviewUrls?: string[];
 }
 
 const DOC_PAGE_SIZES_PT: Record<DocumentPageSizePreset, { width: number; height: number }> = {
@@ -1378,6 +1379,330 @@ async function renderSlideDeckToPdf(
   return pdfDoc.save({ useObjectStreams: true });
 }
 
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines = 40
+): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth || !current) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      if (lines.length >= maxLines) return lines;
+      current = word;
+    }
+  }
+  if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+  return lines;
+}
+
+function renderDocumentPreviewPages(
+  ir: DocumentIR,
+  pageCount: number,
+  settings: DocumentPdfSettings
+): string[] {
+  if (typeof document === 'undefined') return [];
+
+  const base = DOC_PAGE_SIZES_PT[settings.pageSize] ?? DOC_PAGE_SIZES_PT.a4;
+  const isLandscape =
+    settings.orientation === 'landscape' ||
+    (settings.orientation === 'auto' &&
+      (ir.kind === 'slides' ||
+        (ir.kind === 'spreadsheet' &&
+          ir.sheets.some((s) => (s.rows[0]?.length ?? 0) >= 6))));
+
+  const width = Math.round(isLandscape ? base.height : base.width);
+  const height = Math.round(isLandscape ? base.width : base.height);
+  const margin = DOC_MARGINS_PT[settings.margin] ?? 36;
+  const contentWidth = width - margin * 2;
+  const footerReserve = 28;
+  const maxY = height - margin - footerReserve;
+
+  const makePageCanvas = (): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+    return { canvas, ctx };
+  };
+
+  const finalizePage = (
+    canvas: HTMLCanvasElement,
+    ctx: CanvasRenderingContext2D,
+    pageNum: number,
+    total: number
+  ): string => {
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(margin, height - margin - 14);
+    ctx.lineTo(width - margin, height - margin - 14);
+    ctx.stroke();
+
+    ctx.font = '500 9px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textBaseline = 'top';
+    ctx.fillText(ir.title.slice(0, 60), margin, height - margin - 8);
+    const label = `Page ${pageNum} of ${total}`;
+    const labelW = ctx.measureText(label).width;
+    ctx.fillText(label, width - margin - labelW, height - margin - 8);
+    return canvas.toDataURL('image/png');
+  };
+
+  try {
+    const pages: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D }[] = [];
+
+    if (ir.kind === 'slides') {
+      for (const slide of ir.slides) {
+        const page = makePageCanvas();
+        if (!page) return [];
+        const { ctx } = page;
+        ctx.textBaseline = 'top';
+
+        // Header bar
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillRect(margin, margin, 48, 4);
+        ctx.font = '600 10px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(`SLIDE ${slide.index}`, margin, margin + 10);
+
+        let y = margin + 30;
+        ctx.font = '700 20px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        for (const line of wrapCanvasText(ctx, slide.title || ir.title, contentWidth, 3)) {
+          ctx.fillText(line, margin, y);
+          y += 26;
+        }
+        y += 10;
+
+        ctx.font = '400 13px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = '#334155';
+        for (const bullet of slide.bullets) {
+          if (y > maxY - 18) break;
+          const indent = Math.min(3, bullet.level) * 16;
+          ctx.fillStyle = '#1d4ed8';
+          ctx.fillText('•', margin + indent, y);
+          ctx.fillStyle = '#334155';
+          for (const line of wrapCanvasText(ctx, bullet.text, contentWidth - indent - 14, 4)) {
+            if (y > maxY - 16) break;
+            ctx.fillText(line, margin + indent + 14, y);
+            y += 18;
+          }
+          y += 4;
+        }
+        pages.push(page);
+      }
+    } else if (ir.kind === 'spreadsheet') {
+      for (const sheet of ir.sheets) {
+        const page = makePageCanvas();
+        if (!page) return [];
+        const { ctx } = page;
+        ctx.textBaseline = 'top';
+
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillRect(margin, margin, 36, 4);
+        ctx.font = '700 15px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(sheet.name || ir.title, margin, margin + 12);
+
+        let y = margin + 38;
+        const colCount = Math.max(1, Math.min(8, sheet.rows[0]?.length ?? 1));
+        const colW = contentWidth / colCount;
+        const rowH = 20;
+
+        for (let r = 0; r < sheet.rows.length; r += 1) {
+          if (y + rowH > maxY) break;
+          const row = sheet.rows[r];
+          const isHeader = r === 0;
+          if (isHeader) {
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(margin, y, contentWidth, rowH);
+          }
+          ctx.font = isHeader
+            ? '600 9.5px system-ui, -apple-system, sans-serif'
+            : '400 9.5px system-ui, -apple-system, sans-serif';
+          ctx.fillStyle = isHeader ? '#0f172a' : '#334155';
+
+          for (let c = 0; c < colCount; c += 1) {
+            const cell = String(row[c] ?? '').slice(0, 22);
+            ctx.fillText(cell, margin + c * colW + 5, y + 5, colW - 10);
+          }
+          if (settings.showGridlines) {
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 0.8;
+            ctx.strokeRect(margin, y, contentWidth, rowH);
+          }
+          y += rowH;
+        }
+        pages.push(page);
+      }
+    } else {
+      // FlowDocumentIR: DOCX, ODT, MD, HTML, RTF, TXT
+      let currentPage = makePageCanvas();
+      if (!currentPage) return [];
+      pages.push(currentPage);
+      let y = margin;
+
+      const ensureSpace = (needed: number) => {
+        if (y + needed > maxY) {
+          const next = makePageCanvas();
+          if (next) {
+            currentPage = next;
+            pages.push(currentPage);
+            y = margin;
+          }
+        }
+      };
+
+      const { ctx: firstCtx } = currentPage;
+      firstCtx.fillStyle = '#1d4ed8';
+      firstCtx.fillRect(margin, y, 42, 4);
+      y += 14;
+
+      for (const block of ir.blocks) {
+        const ctx = currentPage.ctx;
+        ctx.textBaseline = 'top';
+
+        if (block.type === 'heading') {
+          const size = block.level === 1 ? 18 : block.level === 2 ? 14 : 12;
+          const lineH = size + 6;
+          ctx.font = `700 ${size}px system-ui, -apple-system, sans-serif`;
+          const lines = wrapCanvasText(ctx, block.text, contentWidth, 6);
+          ensureSpace(lines.length * lineH + 10);
+          const drawCtx = currentPage.ctx;
+          drawCtx.textBaseline = 'top';
+          drawCtx.font = `700 ${size}px system-ui, -apple-system, sans-serif`;
+          drawCtx.fillStyle = '#0f172a';
+          for (const line of lines) {
+            drawCtx.fillText(line, margin, y);
+            y += lineH;
+          }
+          y += 6;
+        } else if (block.type === 'paragraph') {
+          ctx.font = '400 11px system-ui, -apple-system, sans-serif';
+          const lines = wrapCanvasText(ctx, block.text, contentWidth, 30);
+          for (const line of lines) {
+            ensureSpace(16);
+            const drawCtx = currentPage.ctx;
+            drawCtx.textBaseline = 'top';
+            drawCtx.font = '400 11px system-ui, -apple-system, sans-serif';
+            drawCtx.fillStyle = '#334155';
+            drawCtx.fillText(line, margin, y);
+            y += 15.5;
+          }
+          y += 7;
+        } else if (block.type === 'bullet') {
+          const indent = Math.min(3, block.indent ?? 0) * 14;
+          ctx.font = '400 11px system-ui, -apple-system, sans-serif';
+          const lines = wrapCanvasText(ctx, block.text, contentWidth - indent - 14, 15);
+          lines.forEach((line, li) => {
+            ensureSpace(16);
+            const drawCtx = currentPage.ctx;
+            drawCtx.textBaseline = 'top';
+            drawCtx.font = '400 11px system-ui, -apple-system, sans-serif';
+            if (li === 0) {
+              drawCtx.fillStyle = '#1d4ed8';
+              drawCtx.fillText('•', margin + indent, y);
+            }
+            drawCtx.fillStyle = '#334155';
+            drawCtx.fillText(line, margin + indent + 12, y);
+            y += 15;
+          });
+          y += 3;
+        } else if (block.type === 'quote') {
+          ctx.font = 'italic 11px system-ui, -apple-system, sans-serif';
+          const lines = wrapCanvasText(ctx, block.text, contentWidth - 16, 15);
+          const blockH = lines.length * 15 + 6;
+          ensureSpace(blockH);
+          const drawCtx = currentPage.ctx;
+          drawCtx.fillStyle = '#cbd5e1';
+          drawCtx.fillRect(margin, y, 3, blockH - 4);
+          drawCtx.textBaseline = 'top';
+          drawCtx.font = 'italic 11px system-ui, -apple-system, sans-serif';
+          drawCtx.fillStyle = '#475569';
+          for (const line of lines) {
+            drawCtx.fillText(line, margin + 12, y);
+            y += 15;
+          }
+          y += 8;
+        } else if (block.type === 'code') {
+          const codeLines = block.text.split('\n').slice(0, 12);
+          const blockH = codeLines.length * 13 + 12;
+          ensureSpace(blockH);
+          const drawCtx = currentPage.ctx;
+          drawCtx.fillStyle = '#f8fafc';
+          drawCtx.fillRect(margin, y, contentWidth, blockH);
+          drawCtx.strokeStyle = '#e2e8f0';
+          drawCtx.strokeRect(margin, y, contentWidth, blockH);
+          drawCtx.textBaseline = 'top';
+          drawCtx.font = '400 9.5px ui-monospace, SFMono-Regular, monospace';
+          drawCtx.fillStyle = '#1e293b';
+          let cy = y + 6;
+          for (const cl of codeLines) {
+            drawCtx.fillText(cl.slice(0, 82), margin + 8, cy);
+            cy += 13;
+          }
+          y += blockH + 8;
+        } else if (block.type === 'table' && block.rows.length > 0) {
+          const colCount = Math.max(1, Math.min(6, block.rows[0].length));
+          const colW = contentWidth / colCount;
+          const rowH = 19;
+          for (let r = 0; r < block.rows.length; r += 1) {
+            ensureSpace(rowH);
+            const drawCtx = currentPage.ctx;
+            const isHeader = r === 0;
+            if (isHeader) {
+              drawCtx.fillStyle = '#f1f5f9';
+              drawCtx.fillRect(margin, y, contentWidth, rowH);
+            }
+            drawCtx.strokeStyle = '#e2e8f0';
+            drawCtx.lineWidth = 0.8;
+            drawCtx.strokeRect(margin, y, contentWidth, rowH);
+            drawCtx.textBaseline = 'top';
+            drawCtx.font = isHeader
+              ? '600 9.5px system-ui, -apple-system, sans-serif'
+              : '400 9.5px system-ui, -apple-system, sans-serif';
+            drawCtx.fillStyle = isHeader ? '#0f172a' : '#334155';
+            for (let c = 0; c < colCount; c += 1) {
+              const cell = String(block.rows[r][c] ?? '').slice(0, 26);
+              drawCtx.fillText(cell, margin + c * colW + 5, y + 5, colW - 10);
+            }
+            y += rowH;
+          }
+          y += 10;
+        } else if (block.type === 'hr') {
+          ensureSpace(12);
+          const drawCtx = currentPage.ctx;
+          drawCtx.strokeStyle = '#e2e8f0';
+          drawCtx.beginPath();
+          drawCtx.moveTo(margin, y + 4);
+          drawCtx.lineTo(width - margin, y + 4);
+          drawCtx.stroke();
+          y += 12;
+        }
+      }
+    }
+
+    const total = Math.max(pageCount, pages.length);
+    return pages.map((p, idx) => finalizePage(p.canvas, p.ctx, idx + 1, total));
+  } catch {
+    return [];
+  }
+}
+
 export async function convertDocumentBytesToPdf(
   bytes: Uint8Array,
   format: SupportedFormat,
@@ -1397,10 +1722,14 @@ export async function convertDocumentBytesToPdf(
   }
 
   const loaded = await PDFDocument.load(pdfBytes);
+  const pageCount = loaded.getPageCount();
+  const pagePreviewUrls = renderDocumentPreviewPages(ir, pageCount, settings);
+
   return {
     pdfBytes,
-    pageCount: loaded.getPageCount(),
+    pageCount,
     structureSummary: summary,
+    pagePreviewUrls: pagePreviewUrls.length > 0 ? pagePreviewUrls : undefined,
   };
 }
 

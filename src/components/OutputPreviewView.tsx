@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { ArrowLeft, Download, FileText } from 'lucide-react';
-import { formatByteSize } from '../lib/pdfPipeline';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, Download, ExternalLink, FileText } from 'lucide-react';
+import { formatByteSize } from '../lib/fileHelpers';
 import type { ImagePdfSettings, MergedOutput, MergedPageDetail } from '../lib/types';
 
 interface OutputPreviewViewProps {
@@ -37,6 +37,64 @@ export function OutputPreviewView({
   onDownload,
 }: OutputPreviewViewProps) {
   const [previewMode, setPreviewMode] = useState<PreviewMode>('sheets');
+  const [viewerPage, setViewerPage] = useState<number>(1);
+  const [pdfPageBlobUrls, setPdfPageBlobUrls] = useState<Record<number, string>>({});
+
+  // Build single-page PDF blob URLs for raw PDF pages so every page sheet renders actual PDF content
+  useEffect(() => {
+    if (!mergedOutput) {
+      setPdfPageBlobUrls({});
+      return;
+    }
+
+    const pagesNeedingPdfPreview = mergedOutput.pages.filter((p) => !p.previewUrl);
+    if (pagesNeedingPdfPreview.length === 0) {
+      setPdfPageBlobUrls({});
+      return;
+    }
+
+    let cancelled = false;
+    const createdUrls: string[] = [];
+
+    (async () => {
+      try {
+        const { PDFDocument } = await import('pdf-lib');
+        const mergedDoc = await PDFDocument.load(mergedOutput.bytes);
+        const nextMap: Record<number, string> = {};
+
+        for (const page of pagesNeedingPdfPreview) {
+          if (cancelled) break;
+          const pageIndex = page.pageNumber - 1;
+          if (pageIndex < 0 || pageIndex >= mergedDoc.getPageCount()) continue;
+
+          const singleDoc = await PDFDocument.create();
+          const [copied] = await singleDoc.copyPages(mergedDoc, [pageIndex]);
+          singleDoc.addPage(copied);
+          const singleBytes = await singleDoc.save();
+          const blob = new Blob([new Uint8Array(singleBytes)], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          createdUrls.push(url);
+          nextMap[page.pageNumber] = url;
+        }
+
+        if (!cancelled) {
+          setPdfPageBlobUrls(nextMap);
+        }
+      } catch {
+        // Fall back to metadata card if single-page extraction fails
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      createdUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [mergedOutput]);
+
+  const handleOpenPageInViewer = (pageNumber: number) => {
+    setViewerPage(pageNumber);
+    setPreviewMode('native');
+  };
 
   if (!mergedOutput) {
     return (
@@ -212,9 +270,20 @@ export function OutputPreviewView({
               </button>
             </div>
 
-            <span className="font-mono text-xs text-slate-500 tabular-nums truncate">
-              {mergedOutput.filename}
-            </span>
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="font-mono text-xs text-slate-500 tabular-nums truncate">
+                {mergedOutput.filename}
+              </span>
+              <a
+                href={mergedOutput.blobUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 whitespace-nowrap shrink-0"
+              >
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                Open PDF
+              </a>
+            </div>
           </div>
 
           {previewMode === 'sheets' ? (
@@ -228,12 +297,15 @@ export function OutputPreviewView({
                   page={page}
                   totalPages={mergedOutput.totalPages}
                   marginPreset={imageSettings.margin}
+                  pdfPageUrl={pdfPageBlobUrls[page.pageNumber]}
+                  onOpenInViewer={() => handleOpenPageInViewer(page.pageNumber)}
                 />
               ))}
             </div>
           ) : (
             <iframe
-              src={mergedOutput.blobUrl}
+              key={`${mergedOutput.blobUrl}-${viewerPage}`}
+              src={`${mergedOutput.blobUrl}#page=${viewerPage}`}
               title="Combined PDF Preview"
               className="h-[640px] w-full bg-slate-100"
             />
@@ -248,10 +320,14 @@ function PageSheetCard({
   page,
   totalPages,
   marginPreset,
+  pdfPageUrl,
+  onOpenInViewer,
 }: {
   page: MergedPageDetail;
   totalPages: number;
   marginPreset: ImagePdfSettings['margin'];
+  pdfPageUrl?: string;
+  onOpenInViewer: () => void;
 }) {
   const aspectRatio = `${page.widthPt} / ${page.heightPt}`;
   const isLandscape = page.widthPt > page.heightPt;
@@ -260,10 +336,15 @@ function PageSheetCard({
 
   return (
     <figure className="flex flex-col items-center">
-      <div className="flex h-64 w-full items-center justify-center">
+      <button
+        type="button"
+        onClick={onOpenInViewer}
+        aria-label={`Inspect page ${page.pageNumber} (${page.sourceName}) in PDF viewer`}
+        className="group flex h-64 w-full items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 rounded"
+      >
         <div
           style={{ aspectRatio }}
-          className={`relative flex max-h-full max-w-full items-center justify-center overflow-hidden rounded border border-slate-300/90 bg-white shadow-sm ${
+          className={`relative flex max-h-full max-w-full items-center justify-center overflow-hidden rounded border border-slate-300/90 bg-white shadow-sm transition-shadow group-hover:border-blue-400 group-hover:shadow-md ${
             isLandscape ? 'w-full' : 'h-full'
           }`}
         >
@@ -277,6 +358,22 @@ function PageSheetCard({
                 className="max-h-full max-w-full object-contain"
               />
             </div>
+          ) : page.previewUrl ? (
+            <div className="flex h-full w-full items-center justify-center bg-white">
+              <img
+                src={page.previewUrl}
+                alt={`Page ${page.pageNumber}: ${page.sourceName}`}
+                style={{ transform: `rotate(${page.rotation}deg)` }}
+                className="h-full w-full object-contain"
+              />
+            </div>
+          ) : pdfPageUrl ? (
+            <iframe
+              src={`${pdfPageUrl}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
+              title={`Page ${page.pageNumber}: ${page.sourceName}`}
+              tabIndex={-1}
+              className="pointer-events-none h-full w-full border-0 bg-white"
+            />
           ) : (
             <div className="flex h-full w-full flex-col justify-between p-4 text-left">
               <div className="space-y-1.5">
@@ -303,7 +400,7 @@ function PageSheetCard({
             </div>
           )}
         </div>
-      </div>
+      </button>
 
       <figcaption className="mt-2.5 w-full text-center">
         <p className="truncate text-xs font-medium text-slate-900" title={page.sourceName}>

@@ -6,8 +6,8 @@ import {
   FileCheck2,
   Loader2,
 } from 'lucide-react';
-import { COMPRESSION_PRESETS, getPresetConfig } from '../lib/compression';
-import { formatByteSize, sanitizeOutputFilename } from '../lib/pdfPipeline';
+import { COMPRESSION_PRESETS, getPresetConfig } from '../lib/compressionPresets';
+import { formatByteSize, sanitizeOutputFilename } from '../lib/fileHelpers';
 import type {
   CombinerCompressionPreset,
   CombinerCompressionSettings,

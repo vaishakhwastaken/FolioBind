@@ -12,8 +12,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { COMPRESSION_PRESETS, getPresetConfig } from '../lib/compression';
-import { formatByteSize } from '../lib/pdfPipeline';
+import { COMPRESSION_PRESETS, getPresetConfig } from '../lib/compressionPresets';
+import { formatByteSize } from '../lib/fileHelpers';
 import type {
   CompressionPreset,
   CompressionSettings,

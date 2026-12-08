@@ -1,0 +1,50 @@
+{
+  "id": "/",
+  "name": "FolioBind",
+  "short_name": "FolioBind",
+  "description": "Merge, convert and compress PDFs privately in your browser.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d4ed8",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/foliobind.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Merge PDFs",
+      "short_name": "Merge",
+      "url": "/"
+    },
+    {
+      "name": "Convert to PDF",
+      "short_name": "Convert",
+      "url": "/convert-to-pdf/"
+    },
+    {
+      "name": "Compress PDF",
+      "short_name": "Compress",
+      "url": "/compress-pdf/"
+    }
+  ]
+}

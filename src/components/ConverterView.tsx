@@ -14,7 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { formatByteSize } from '../lib/pdfPipeline';
+import { formatByteSize } from '../lib/fileHelpers';
 import type {
   ConverterItem,
   DocumentPageSizePreset,

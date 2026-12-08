@@ -12,7 +12,7 @@ import {
   RotateCw,
   Trash2,
 } from 'lucide-react';
-import { formatByteSize } from '../lib/pdfPipeline';
+import { formatByteSize } from '../lib/fileHelpers';
 import type { QueueFilter, QueuedItem } from '../lib/types';
 
 interface QueueListProps {

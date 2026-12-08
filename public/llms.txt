@@ -1,0 +1,12 @@
+# FolioBind
+
+> Free, private, 100% client-side PDF combiner, document converter, and PDF/image compressor that runs entirely in your web browser. Files are never uploaded to any server.
+
+## Tools
+- [Combiner (Merge PDFs, Office docs & images)](https://foliobind.com/): Combine PDFs, Word, Excel, PowerPoint, LibreOffice, Markdown, HTML, RTF, CSV, and images into one unified PDF with drag-and-drop ordering, rotation, and optional compression.
+- [Document to PDF Converter](https://foliobind.com/convert-to-pdf/): Convert DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, CSV, TSV, Markdown, HTML, RTF, and TXT files into selectable vector PDFs locally in your browser.
+- [PDF & Image Compressor](https://foliobind.com/compress-pdf/): Shrink PDF, PNG, JPEG, WebP, GIF, BMP, SVG, and AVIF file sizes with Light, Balanced, Maximum, or custom quality presets.
+- [Supported Formats](https://foliobind.com/supported-formats/): Full list of supported file formats and how local browser processing works.
+
+## Privacy
+All parsing, conversion, compression, and merging happen locally inside the user's browser tab. No files are uploaded or stored on external servers.
