@@ -3,6 +3,7 @@ import { TopBar } from './components/TopBar';
 import { DropZone } from './components/DropZone';
 import { QueueList } from './components/QueueList';
 import { InspectorPanel } from './components/InspectorPanel';
+import { RouteSeoSection } from './components/SeoContent';
 import {
   buildConvertedPdfFilename,
   classifyFile,
@@ -12,7 +13,7 @@ import {
   sanitizeOutputFilename,
 } from './lib/fileHelpers';
 import { COMPRESSION_PRESETS } from './lib/compressionPresets';
-import { SITE_URL, routeForView, viewFromPath } from './lib/seoRoutes';
+import { SITE_URL, buildFaqSchema, routeForView, viewFromPath } from './lib/seoRoutes';
 import type { MergeSourceEntry } from './lib/pdfPipeline';
 
 const ConverterView = lazy(() =>
@@ -88,6 +89,11 @@ export default function App() {
     document
       .querySelector('meta[name="twitter:description"]')
       ?.setAttribute('content', route.description);
+
+    const faqSchemaEl = document.getElementById('schema-faq');
+    if (faqSchemaEl) {
+      faqSchemaEl.textContent = JSON.stringify(buildFaqSchema(route.faqs, fullUrl));
+    }
   }, [activeView]);
 
   // Support browser back/forward navigation
@@ -1432,6 +1438,10 @@ export default function App() {
             />
           )}
         </Suspense>
+
+        {(activeView === 'combiner' ||
+          activeView === 'converter' ||
+          activeView === 'compressor') && <RouteSeoSection view={activeView} />}
       </main>
 
       <footer className="border-t border-slate-200 bg-white">

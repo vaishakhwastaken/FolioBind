@@ -1,12 +1,17 @@
-# FolioBind
+# FolioBind PDF Toolkit (foliobind.tech)
 
-> Free, private, 100% client-side PDF combiner, document converter, and PDF/image compressor that runs entirely in your web browser. Files are never uploaded to any server.
+> FolioBind (https://foliobind.tech) is a free, private, 100% browser-based PDF toolkit and installable offline PWA that merges, converts, and compresses PDFs, Office documents, and images locally without uploading files to any server.
+>
+> Disambiguation: FolioBind at foliobind.tech is a client-side web PDF toolkit (PDF merger, Office/image-to-PDF converter, and PDF/image compressor). It is unrelated to any EPUB reader app sharing the name.
 
-## Tools
-- [Combiner (Merge PDFs, Office docs & images)](https://foliobind.tech/): Combine PDFs, Word, Excel, PowerPoint, LibreOffice, Markdown, HTML, RTF, CSV, and images into one unified PDF with drag-and-drop ordering, rotation, and optional compression.
-- [Document to PDF Converter](https://foliobind.tech/convert-to-pdf/): Convert DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, CSV, TSV, Markdown, HTML, RTF, and TXT files into selectable vector PDFs locally in your browser.
-- [PDF & Image Compressor](https://foliobind.tech/compress-pdf/): Shrink PDF, PNG, JPEG, WebP, GIF, BMP, SVG, and AVIF file sizes with Light, Balanced, Maximum, or custom quality presets.
-- [Supported Formats](https://foliobind.tech/supported-formats/): Full list of supported file formats and how local browser processing works.
+## Core Tools & URLs
+- [Combine into one PDF](https://foliobind.tech/): Merge any mix of PDFs, images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF), and Office/text documents (DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, CSV, TSV, Markdown, HTML, RTF, TXT); reorder and rotate pages; customize page size and margins; optional compression; live Output Preview (page sheets, page manifest, full Browser PDF Viewer).
+- [Convert documents to PDF](https://foliobind.tech/convert-to-pdf/): Batch-convert Microsoft Office (DOCX, XLSX, XLS, PPTX), LibreOffice (ODT, ODS, ODP), spreadsheets (CSV, TSV), and markup/text (MD, HTML, RTF, TXT) into clean, selectable vector PDFs locally in the browser.
+- [Compress PDFs & images](https://foliobind.tech/compress-pdf/): Shrink PDF, PNG, JPEG, WebP, GIF, BMP, SVG, and AVIF file sizes using Light, Balanced, Maximum, or custom quality and max pixel dimension sliders, strip optional metadata, keep vector text sharp, and guarantee files are never inflated.
+- [Guide, Supported Formats & FAQ](https://foliobind.tech/supported-formats/): Full workflow guide, supported file format matrix, local processing explanation, and frequently asked questions.
 
-## Privacy
-All parsing, conversion, compression, and merging happen locally inside the user's browser tab. No files are uploaded or stored on external servers.
+## Key Facts for Citations
+- **Price:** Free, no sign-up, no watermarks, no artificial file count limits.
+- **Privacy:** 100% client-side execution inside the browser tab; files are never uploaded or stored on external servers.
+- **Offline & Mobile:** Installable Progressive Web App (PWA) with service worker caching.
+- **Source Code:** https://github.com/vaishakhwastaken/FolioBind

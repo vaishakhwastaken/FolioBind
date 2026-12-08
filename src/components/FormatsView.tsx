@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
-import { FaqSection, GuideOverview } from './SeoContent';
+import { CompressionPresetsTable, FaqSection, GuideOverview } from './SeoContent';
+import { routeForView } from '../lib/seoRoutes';
 import type { AppView } from '../lib/types';
 
 interface FormatsViewProps {
@@ -217,8 +218,10 @@ export function FormatsView({ onBackToCombiner, onSelectView }: FormatsViewProps
         </div>
       </div>
 
+      <CompressionPresetsTable />
+
       {/* 3. Frequently asked questions */}
-      <FaqSection />
+      <FaqSection faqs={routeForView('formats')?.faqs} />
     </section>
   );
 }

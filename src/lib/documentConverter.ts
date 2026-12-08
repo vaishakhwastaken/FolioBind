@@ -1551,8 +1551,9 @@ function renderDocumentPreviewPages(
       }
     } else {
       // FlowDocumentIR: DOCX, ODT, MD, HTML, RTF, TXT
-      let currentPage = makePageCanvas();
-      if (!currentPage) return [];
+      const firstPage = makePageCanvas();
+      if (!firstPage) return [];
+      let currentPage = firstPage;
       pages.push(currentPage);
       let y = margin;
 

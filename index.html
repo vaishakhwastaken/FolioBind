@@ -12,39 +12,51 @@
     <meta name="apple-mobile-web-app-title" content="FolioBind" />
 
     <!--seo:start-->
-    <title>FolioBind – Merge PDFs &amp; Images into One PDF, Free &amp; Private</title>
+    <title>FolioBind (foliobind.tech) — Free, Private Browser-Based PDF Toolkit</title>
     <meta
       name="description"
-      content="Combine PDFs, Word, Excel, PowerPoint and images into a single PDF right in your browser. Free, no sign-up, and your files are never uploaded."
+      content="Merge PDFs, images, Word, Excel, PowerPoint, and text files into one PDF directly in your browser. 100% private, zero server uploads, and works offline as a PWA."
     />
     <link rel="canonical" href="https://foliobind.tech/" />
-    <meta property="og:title" content="FolioBind – Merge PDFs &amp; Images into One PDF, Free &amp; Private" />
+    <meta
+      property="og:title"
+      content="FolioBind (foliobind.tech) — Free, Private Browser-Based PDF Toolkit"
+    />
     <meta
       property="og:description"
-      content="Combine PDFs, Word, Excel, PowerPoint and images into a single PDF right in your browser. Free, no sign-up, and your files are never uploaded."
+      content="Merge PDFs, images, Word, Excel, PowerPoint, and text files into one PDF directly in your browser. 100% private, zero server uploads, and works offline as a PWA."
     />
     <meta property="og:url" content="https://foliobind.tech/" />
-    <meta name="twitter:title" content="FolioBind – Merge PDFs &amp; Images into One PDF, Free &amp; Private" />
+    <meta
+      name="twitter:title"
+      content="FolioBind (foliobind.tech) — Free, Private Browser-Based PDF Toolkit"
+    />
     <meta
       name="twitter:description"
-      content="Combine PDFs, Word, Excel, PowerPoint and images into a single PDF right in your browser. Free, no sign-up, and your files are never uploaded."
+      content="Merge PDFs, images, Word, Excel, PowerPoint, and text files into one PDF directly in your browser. 100% private, zero server uploads, and works offline as a PWA."
     />
     <meta name="twitter:url" content="https://foliobind.tech/" />
     <!--seo:end-->
 
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:site_name" content="FolioBind" />
+    <meta property="og:site_name" content="FolioBind PDF Toolkit" />
     <meta property="og:image" content="https://foliobind.tech/og-image.png" />
     <meta property="og:image:secure_url" content="https://foliobind.tech/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="FolioBind – Merge, convert and compress PDFs privately in your browser" />
+    <meta
+      property="og:image:alt"
+      content="FolioBind (foliobind.tech) — Free, private browser-based PDF toolkit"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://foliobind.tech/og-image.png" />
-    <meta name="twitter:image:alt" content="FolioBind – Merge, convert and compress PDFs privately in your browser" />
+    <meta
+      name="twitter:image:alt"
+      content="FolioBind (foliobind.tech) — Free, private browser-based PDF toolkit"
+    />
     <link itemprop="thumbnailUrl" href="https://foliobind.tech/og-image.png" />
     <meta name="theme-color" content="#1d4ed8" />
 
@@ -57,54 +69,90 @@
     <!-- Google Search Console verification (paste your token when verifying) -->
     <!-- <meta name="google-site-verification" content="XXXXXXXXXXXX" /> -->
 
-    <!-- Structured data for brand and web application recognition -->
-    <script type="application/ld+json">
+    <!-- Structured data: WebApplication (disambiguated browser PDF toolkit) -->
+    <script type="application/ld+json" id="schema-webapp">
       {
         "@context": "https://schema.org",
-        "@graph": [
+        "@type": "WebApplication",
+        "@id": "https://foliobind.tech/#app",
+        "name": "FolioBind",
+        "alternateName": "FolioBind PDF Toolkit",
+        "url": "https://foliobind.tech",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (Web Browser, Offline PWA)",
+        "browserRequirements": "Requires modern web browser with JavaScript enabled",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "FolioBind (foliobind.tech) is a free, private, 100% browser-based PDF toolkit that merges, converts, and compresses documents and images without uploading files to any server. Works offline as an installable PWA.",
+        "disambiguatingDescription": "Free browser-based PDF toolkit (PDF merger, Office/image-to-PDF converter, and PDF/image compressor) at foliobind.tech, unrelated to any EPUB reader app.",
+        "featureList": [
+          "Combine PDFs, images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF), and Office/text documents into a single PDF",
+          "Batch-convert Office (.docx, .xlsx, .xls, .pptx), LibreOffice (.odt, .ods, .odp), CSV, Markdown, HTML, RTF, and TXT to selectable vector PDFs",
+          "Compress PDFs and images with Light, Balanced, and Maximum presets or custom sliders, stripping metadata without inflating file size",
+          "Live visual Output Preview with page sheets, full PDF viewer, and page manifest",
+          "100% client-side processing with zero server uploads and offline PWA support"
+        ],
+        "sameAs": [
+          "https://github.com/vaishakhwastaken/FolioBind"
+        ]
+      }
+    </script>
+
+    <!--faq-schema:start-->
+    <script type="application/ld+json" id="schema-faq">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": "https://foliobind.tech/#faq",
+        "mainEntity": [
           {
-            "@type": "WebSite",
-            "@id": "https://foliobind.tech/#website",
-            "name": "FolioBind",
-            "alternateName": ["Folio Bind", "FolioBind PDF"],
-            "url": "https://foliobind.tech/"
+            "@type": "Question",
+            "name": "Does FolioBind upload my files to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. FolioBind runs 100% client-side inside your web browser—every PDF merge, Office conversion, and compression pass happens locally on your device with zero server uploads."
+            }
           },
           {
-            "@type": "Organization",
-            "@id": "https://foliobind.tech/#org",
-            "name": "FolioBind",
-            "url": "https://foliobind.tech/",
-            "logo": "https://foliobind.tech/icon-512.png",
-            "sameAs": [
-              "https://github.com/vaishakhwastaken/FolioBind"
-            ]
+            "@type": "Question",
+            "name": "Can I merge Word, Excel, PowerPoint, and images into one PDF offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Once loaded or installed as an offline PWA, FolioBind converts DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, CSV, TSV, Markdown, HTML, RTF, TXT, and images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF) and combines them with existing PDFs completely offline."
+            }
           },
           {
-            "@type": "WebApplication",
-            "name": "FolioBind",
-            "url": "https://foliobind.tech/",
-            "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": "Any (runs in your web browser)",
-            "browserRequirements": "Requires JavaScript and a modern browser",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "USD"
-            },
-            "featureList": [
-              "Merge multiple PDFs into one",
-              "Convert images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF) to PDF",
-              "Convert Word, Excel, PowerPoint, ODF, Markdown, HTML, RTF and CSV to PDF",
-              "Compress PDFs and images",
-              "100% client-side: files are never uploaded"
-            ],
-            "publisher": {
-              "@id": "https://foliobind.tech/#org"
+            "@type": "Question",
+            "name": "Does FolioBind compress PDFs without blurring text or increasing file size?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. FolioBind targets embedded raster images and strips optional metadata while keeping vector text sharp and selectable, and its built-in no-inflation guarantee ensures a file is never saved larger than the original."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does FolioBind compare to server-based tools like iLovePDF or Smallpdf?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Server-based tools like iLovePDF and Smallpdf upload your documents to remote cloud servers and often limit free tasks or require accounts. FolioBind (foliobind.tech) is completely free, requires no sign-up, processes everything locally in your browser with zero uploads, and works offline as a PWA."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is FolioBind (foliobind.tech) an EPUB reader?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. FolioBind at foliobind.tech is a free, browser-based PDF toolkit for merging, converting, and compressing documents and images, and is unrelated to any EPUB reader app."
             }
           }
         ]
       }
     </script>
+    <!--faq-schema:end-->
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -114,14 +162,15 @@
     />
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
-    <div id="root"></div>
+    <div id="root"><!--prerender:body--></div>
     <noscript>
       <div style="max-width: 720px; margin: 48px auto; padding: 0 20px; font-family: system-ui, sans-serif;">
-        <h1>FolioBind – Merge PDFs, Office documents and images into one PDF</h1>
+        <h1>FolioBind (foliobind.tech) — Free, Private Browser-Based PDF Toolkit</h1>
         <p>
-          FolioBind is a free, private, in-browser PDF combiner, document converter, and compressor.
-          All processing happens locally on your device—files are never uploaded. Please enable
-          JavaScript to use the app.
+          FolioBind (foliobind.tech) is a free, private, 100% browser-based PDF toolkit and
+          installable offline PWA for merging PDFs and images, converting Office and text documents
+          to selectable vector PDFs, and compressing PDFs and images with zero server uploads.
+          Please enable JavaScript to use the interactive tools.
         </p>
       </div>
     </noscript>
