@@ -83,6 +83,11 @@ export default function App() {
     document
       .querySelector('meta[property="og:description"]')
       ?.setAttribute('content', route.description);
+    document.querySelector('meta[name="twitter:url"]')?.setAttribute('content', fullUrl);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', route.title);
+    document
+      .querySelector('meta[name="twitter:description"]')
+      ?.setAttribute('content', route.description);
   }, [activeView]);
 
   // Support browser back/forward navigation

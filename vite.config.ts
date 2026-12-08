@@ -54,6 +54,9 @@ export default defineConfig(() => {
               `<meta property="og:title" content="${esc(route.title)}" />`,
               `<meta property="og:description" content="${esc(route.description)}" />`,
               `<meta property="og:url" content="${url}" />`,
+              `<meta name="twitter:title" content="${esc(route.title)}" />`,
+              `<meta name="twitter:description" content="${esc(route.description)}" />`,
+              `<meta name="twitter:url" content="${url}" />`,
             ].join('\n    ');
 
             let html = template.replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, head);
