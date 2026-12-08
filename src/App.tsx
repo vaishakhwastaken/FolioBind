@@ -3,7 +3,6 @@ import { TopBar } from './components/TopBar';
 import { DropZone } from './components/DropZone';
 import { QueueList } from './components/QueueList';
 import { InspectorPanel } from './components/InspectorPanel';
-import { RouteSeoSection } from './components/SeoContent';
 import {
   buildConvertedPdfFilename,
   classifyFile,
@@ -1438,14 +1437,10 @@ export default function App() {
             />
           )}
         </Suspense>
-
-        {(activeView === 'combiner' ||
-          activeView === 'converter' ||
-          activeView === 'compressor') && <RouteSeoSection view={activeView} />}
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1360px] items-center justify-center px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-center gap-x-2.5 gap-y-2 px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
           <span className="inline-flex items-center gap-2">
             <img
               src="/foliobind.svg"
@@ -1467,6 +1462,19 @@ export default function App() {
               </a>
             </span>
           </span>
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 rounded-full bg-slate-950 shrink-0"
+          />
+          <a
+            href="https://buymeacoffee.com/vaishakhwastaken"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-medium text-amber-900 transition-colors hover:border-amber-300 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          >
+            <span aria-hidden="true">☕</span>
+            <span>Buy me a coffee</span>
+          </a>
         </div>
       </footer>
     </div>
