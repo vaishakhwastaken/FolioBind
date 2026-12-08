@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.foliobind.tech/sitemap.xml
+Sitemap: https://foliobind.tech/sitemap.xml
