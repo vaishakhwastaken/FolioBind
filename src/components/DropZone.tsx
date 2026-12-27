@@ -1,12 +1,10 @@
 import { useState, type DragEvent } from 'react';
-import { AlertCircle, FolderPlus, Layers, X } from 'lucide-react';
+import { AlertCircle, FolderPlus, X } from 'lucide-react';
 import type { IntakeError } from '../lib/types';
 
 interface DropZoneProps {
   onFilesDropped: (files: FileList | File[]) => void;
   onSelectFilesClick: () => void;
-  onLoadSampleBundle: () => void;
-  isLoadingSamples: boolean;
   isIngesting: boolean;
   hasItems: boolean;
   errors: IntakeError[];
@@ -16,8 +14,6 @@ interface DropZoneProps {
 export function DropZone({
   onFilesDropped,
   onSelectFilesClick,
-  onLoadSampleBundle,
-  isLoadingSamples,
   isIngesting,
   hasItems,
   errors,
@@ -111,15 +107,6 @@ export function DropZone({
               className="inline-flex flex-1 sm:flex-initial items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
               {isIngesting ? 'Inspecting files…' : 'Select Files'}
-            </button>
-            <button
-              type="button"
-              onClick={onLoadSampleBundle}
-              disabled={isLoadingSamples || isIngesting}
-              className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 disabled:opacity-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-            >
-              <Layers className="h-4 w-4 text-slate-500" aria-hidden="true" />
-              {isLoadingSamples ? 'Preparing samples…' : 'Load sample bundle'}
             </button>
           </div>
         </div>

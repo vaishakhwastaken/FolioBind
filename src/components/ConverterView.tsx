@@ -7,7 +7,6 @@ import {
   FileSpreadsheet,
   FileText,
   FolderPlus,
-  Layers,
   Loader2,
   Presentation,
   RefreshCw,
@@ -35,10 +34,8 @@ interface ConverterViewProps {
   errors: IntakeError[];
   onDismissErrors: () => void;
   isIngesting: boolean;
-  isLoadingSamples: boolean;
   onFilesDropped: (files: FileList | File[]) => void;
   onSelectFilesClick: () => void;
-  onLoadSampleFiles: () => void;
   onConvertAll: () => void;
   onRemoveItem: (id: string) => void;
   onClearAll: () => void;
@@ -80,10 +77,8 @@ export function ConverterView({
   errors,
   onDismissErrors,
   isIngesting,
-  isLoadingSamples,
   onFilesDropped,
   onSelectFilesClick,
-  onLoadSampleFiles,
   onConvertAll,
   onRemoveItem,
   onClearAll,
@@ -234,15 +229,6 @@ export function ConverterView({
                     className="inline-flex flex-1 sm:flex-initial items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                   >
                     {isIngesting ? 'Inspecting files…' : 'Select Documents'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onLoadSampleFiles}
-                    disabled={isLoadingSamples || isIngesting || progress.active}
-                    className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 disabled:opacity-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-                  >
-                    <Layers className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                    {isLoadingSamples ? 'Preparing samples…' : 'Load sample office files'}
                   </button>
                 </div>
               </div>

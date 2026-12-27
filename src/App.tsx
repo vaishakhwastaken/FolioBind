@@ -127,7 +127,6 @@ export default function App() {
   const [intakeErrors, setIntakeErrors] = useState<IntakeError[]>([]);
   const [combineError, setCombineError] = useState<string | null>(null);
   const [isIngesting, setIsIngesting] = useState(false);
-  const [isLoadingSamples, setIsLoadingSamples] = useState(false);
   const [progress, setProgress] = useState<PipelineProgress>({
     active: false,
     stage: 'idle',
@@ -142,7 +141,6 @@ export default function App() {
   const [converterItems, setConverterItems] = useState<ConverterItem[]>([]);
   const [converterErrors, setConverterErrors] = useState<IntakeError[]>([]);
   const [isConverterIngesting, setIsConverterIngesting] = useState(false);
-  const [isLoadingConverterSamples, setIsLoadingConverterSamples] = useState(false);
   const [isConverterStale, setIsConverterStale] = useState(false);
   const [converterProgress, setConverterProgress] = useState<PipelineProgress>({
     active: false,
@@ -163,7 +161,6 @@ export default function App() {
   });
   const [compressorErrors, setCompressorErrors] = useState<IntakeError[]>([]);
   const [isCompressorIngesting, setIsCompressorIngesting] = useState(false);
-  const [isLoadingCompressorSamples, setIsLoadingCompressorSamples] = useState(false);
   const [isCompressorStale, setIsCompressorStale] = useState(false);
   const [compressorProgress, setCompressorProgress] = useState<PipelineProgress>({
     active: false,
@@ -342,21 +339,6 @@ export default function App() {
       void ingestFiles(e.target.files);
     }
     e.target.value = '';
-  };
-
-  const handleLoadSampleBundle = async () => {
-    setIsLoadingSamples(true);
-    setIntakeErrors([]);
-    setCombineError(null);
-    try {
-      const { createSampleBundleFiles } = await import('./lib/browserMedia');
-      const sampleFiles = await createSampleBundleFiles();
-      await ingestFiles(sampleFiles);
-    } catch (err) {
-      setCombineError(err instanceof Error ? err.message : 'Could not create sample files.');
-    } finally {
-      setIsLoadingSamples(false);
-    }
   };
 
   const handleMoveItem = (fromIndex: number, toIndex: number) => {
@@ -801,26 +783,6 @@ export default function App() {
     e.target.value = '';
   };
 
-  const handleLoadConverterSamples = async () => {
-    setIsLoadingConverterSamples(true);
-    setConverterErrors([]);
-    try {
-      const { createSampleOfficeFiles } = await import('./lib/documentConverter');
-      const sampleFiles = await createSampleOfficeFiles();
-      await ingestConverterFiles(sampleFiles);
-    } catch (err) {
-      setConverterErrors([
-        {
-          id: createId('verr'),
-          filename: 'Sample office files',
-          reason: err instanceof Error ? err.message : 'Could not create sample documents.',
-        },
-      ]);
-    } finally {
-      setIsLoadingConverterSamples(false);
-    }
-  };
-
   const handleConvertAll = async () => {
     const queue = converterItemsRef.current;
     if (queue.length === 0) return;
@@ -1053,26 +1015,6 @@ export default function App() {
       void ingestCompressorFiles(e.target.files);
     }
     e.target.value = '';
-  };
-
-  const handleLoadCompressorSamples = async () => {
-    setIsLoadingCompressorSamples(true);
-    setCompressorErrors([]);
-    try {
-      const { createCompressorSampleFiles } = await import('./lib/browserCompression');
-      const sampleFiles = await createCompressorSampleFiles();
-      await ingestCompressorFiles(sampleFiles);
-    } catch (err) {
-      setCompressorErrors([
-        {
-          id: createId('cerr'),
-          filename: 'Sample bundle',
-          reason: err instanceof Error ? err.message : 'Could not create sample files.',
-        },
-      ]);
-    } finally {
-      setIsLoadingCompressorSamples(false);
-    }
   };
 
   const handleCompressorSettingsChange = (next: CompressionSettings) => {
@@ -1324,8 +1266,6 @@ export default function App() {
                 <DropZone
                   onFilesDropped={ingestFiles}
                   onSelectFilesClick={triggerFilePicker}
-                  onLoadSampleBundle={handleLoadSampleBundle}
-                  isLoadingSamples={isLoadingSamples}
                   isIngesting={isIngesting}
                   hasItems={items.length > 0}
                   errors={intakeErrors}
@@ -1382,10 +1322,8 @@ export default function App() {
               errors={converterErrors}
               onDismissErrors={() => setConverterErrors([])}
               isIngesting={isConverterIngesting}
-              isLoadingSamples={isLoadingConverterSamples}
               onFilesDropped={ingestConverterFiles}
               onSelectFilesClick={triggerConverterPicker}
-              onLoadSampleFiles={handleLoadConverterSamples}
               onConvertAll={handleConvertAll}
               onRemoveItem={handleRemoveConverterItem}
               onClearAll={handleClearConverter}
@@ -1406,10 +1344,8 @@ export default function App() {
               errors={compressorErrors}
               onDismissErrors={() => setCompressorErrors([])}
               isIngesting={isCompressorIngesting}
-              isLoadingSamples={isLoadingCompressorSamples}
               onFilesDropped={ingestCompressorFiles}
               onSelectFilesClick={triggerCompressorPicker}
-              onLoadSampleFiles={handleLoadCompressorSamples}
               onCompressAll={handleCompressAll}
               onRemoveItem={handleRemoveCompressorItem}
               onClearAll={handleClearCompressor}
