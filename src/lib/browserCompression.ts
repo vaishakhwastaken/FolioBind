@@ -6,6 +6,12 @@ import {
   computeScaledDimensions,
   optimizePdfDocument,
 } from './compression';
+import {
+  compressCanvasToIndexedPng,
+  encodeIndexedPng,
+  hasTransparentPixels,
+  qualityToPaletteSize,
+} from './pngCompressor';
 import type {
   CombinerCompressionSettings,
   CompressedFileResult,
@@ -68,9 +74,52 @@ function renderToCanvas(
   return { canvas, width, height };
 }
 
+async function encodeBestPng(
+  canvas: HTMLCanvasElement,
+  quality: number,
+  originalBytes?: number
+): Promise<Uint8Array | null> {
+  const candidates: Uint8Array[] = [];
+
+  try {
+    const indexed = await compressCanvasToIndexedPng(canvas, quality);
+    if (indexed) candidates.push(indexed);
+
+    // If an already-optimized PNG didn't shrink at the initial palette size, try a tighter palette
+    if (
+      originalBytes !== undefined &&
+      indexed &&
+      indexed.byteLength >= originalBytes
+    ) {
+      const ctx = canvas.getContext('2d');
+      const tighterColors = Math.max(32, Math.floor(qualityToPaletteSize(quality) / 2));
+      if (ctx && tighterColors < qualityToPaletteSize(quality)) {
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const tighter = await encodeIndexedPng(
+          imageData.data,
+          canvas.width,
+          canvas.height,
+          tighterColors
+        );
+        candidates.push(tighter);
+      }
+    }
+  } catch {
+    // Fall back to browser PNG encoder if CompressionStream is unavailable
+  }
+
+  const nativePng = await encodeCanvas(canvas, 'image/png', 1);
+  if (nativePng) candidates.push(nativePng);
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => a.byteLength - b.byteLength);
+  return candidates[0];
+}
+
 /**
  * Compresses an image file in the browser using HTML5 Canvas scaling + quality encoding.
- * Supports Auto (smallest of JPEG/WebP), JPEG, WebP, and PNG outputs with a strict never-inflate guard.
+ * Supports Auto (smallest of WebP, JPEG, and Indexed PNG-8), JPEG, WebP, and PNG outputs
+ * with a strict never-inflate guard.
  */
 export async function compressImageInBrowser(
   rawBytes: Uint8Array,
@@ -92,7 +141,8 @@ export async function compressImageInBrowser(
             : 'image/png');
 
   const sourceUrl = URL.createObjectURL(new Blob([new Uint8Array(rawBytes)], { type: safeMime }));
-  const qualityRatio = clampQuality(settings.quality) / 100;
+  const clampedQuality = clampQuality(settings.quality);
+  const qualityRatio = clampedQuality / 100;
 
   try {
     const img = await loadImage(sourceUrl);
@@ -102,7 +152,11 @@ export async function compressImageInBrowser(
 
     if (settings.imageOutputFormat === 'png') {
       const { canvas } = renderToCanvas(img, settings.maxDimension, false);
-      bestBytes = await encodeCanvas(canvas, 'image/png', 1);
+      bestBytes = await encodeBestPng(
+        canvas,
+        clampedQuality,
+        sourceFormat === 'PNG' ? rawBytes.byteLength : undefined
+      );
       bestFormat = 'PNG';
       bestMime = 'image/png';
     } else if (settings.imageOutputFormat === 'jpeg') {
@@ -124,31 +178,46 @@ export async function compressImageInBrowser(
         bestMime = 'image/jpeg';
       }
     } else {
-      // 'auto': compare WebP and JPEG candidates and pick whichever produces the smallest output
-      const { canvas: jpgCanvas } = renderToCanvas(img, settings.maxDimension, true);
-      const jpegBytes = await encodeCanvas(jpgCanvas, 'image/jpeg', qualityRatio);
+      // 'auto': compare WebP, Indexed PNG-8, and JPEG (when opaque) and pick the smallest output
+      const { canvas: alphaCanvas } = renderToCanvas(img, settings.maxDimension, false);
+      const alphaCtx = alphaCanvas.getContext('2d');
+      const isTransparent = alphaCtx
+        ? hasTransparentPixels(
+            alphaCtx.getImageData(0, 0, alphaCanvas.width, alphaCanvas.height).data
+          )
+        : false;
 
-      const { canvas: webpCanvas } = renderToCanvas(img, settings.maxDimension, false);
-      const webpBytes = await encodeCanvas(webpCanvas, 'image/webp', qualityRatio);
+      const candidates: { bytes: Uint8Array; format: SupportedFormat; mime: string }[] = [];
 
-      if (jpegBytes && webpBytes) {
-        if (webpBytes.byteLength < jpegBytes.byteLength) {
-          bestBytes = webpBytes;
-          bestFormat = 'WEBP';
-          bestMime = 'image/webp';
-        } else {
-          bestBytes = jpegBytes;
-          bestFormat = 'JPEG';
-          bestMime = 'image/jpeg';
+      const webpBytes = await encodeCanvas(alphaCanvas, 'image/webp', qualityRatio);
+      if (webpBytes) {
+        candidates.push({ bytes: webpBytes, format: 'WEBP', mime: 'image/webp' });
+      }
+
+      if (!isTransparent) {
+        const { canvas: jpgCanvas } = renderToCanvas(img, settings.maxDimension, true);
+        const jpegBytes = await encodeCanvas(jpgCanvas, 'image/jpeg', qualityRatio);
+        if (jpegBytes) {
+          candidates.push({ bytes: jpegBytes, format: 'JPEG', mime: 'image/jpeg' });
         }
-      } else if (jpegBytes) {
-        bestBytes = jpegBytes;
-        bestFormat = 'JPEG';
-        bestMime = 'image/jpeg';
-      } else if (webpBytes) {
-        bestBytes = webpBytes;
-        bestFormat = 'WEBP';
-        bestMime = 'image/webp';
+      }
+
+      if (sourceFormat === 'PNG' || isTransparent) {
+        const pngBytes = await encodeBestPng(
+          alphaCanvas,
+          clampedQuality,
+          sourceFormat === 'PNG' ? rawBytes.byteLength : undefined
+        );
+        if (pngBytes) {
+          candidates.push({ bytes: pngBytes, format: 'PNG', mime: 'image/png' });
+        }
+      }
+
+      candidates.sort((a, b) => a.bytes.byteLength - b.bytes.byteLength);
+      if (candidates.length > 0) {
+        bestBytes = candidates[0].bytes;
+        bestFormat = candidates[0].format;
+        bestMime = candidates[0].mime;
       }
     }
 
@@ -263,14 +332,31 @@ export async function prepareCompressedImageBytesForPdf(
             : 'image/png');
 
   const url = URL.createObjectURL(new Blob([new Uint8Array(rawBytes)], { type: safeMime }));
+  const clampedQuality = clampQuality(settings.quality);
   try {
     const img = await loadImage(url);
-    const { canvas } = renderToCanvas(img, settings.maxDimension, true);
-    const encoded = await encodeCanvas(canvas, 'image/jpeg', clampQuality(settings.quality) / 100);
-    if (!encoded) {
+    const { canvas: jpgCanvas } = renderToCanvas(img, settings.maxDimension, true);
+    const jpegBytes = await encodeCanvas(jpgCanvas, 'image/jpeg', clampedQuality / 100);
+
+    if (format === 'PNG') {
+      const { canvas: pngCanvas } = renderToCanvas(img, settings.maxDimension, false);
+      const pngBytes = await encodeBestPng(pngCanvas, clampedQuality, rawBytes.byteLength);
+      const bestPng =
+        pngBytes && pngBytes.byteLength < rawBytes.byteLength ? pngBytes : rawBytes;
+
+      if (jpegBytes && jpegBytes.byteLength < bestPng.byteLength) {
+        return { bytes: jpegBytes, embedFormat: 'JPEG' };
+      }
+      return { bytes: bestPng, embedFormat: 'PNG' };
+    }
+
+    if (!jpegBytes) {
       throw new Error('Could not compress image for PDF embedding.');
     }
-    return { bytes: encoded, embedFormat: 'JPEG' };
+    if (format === 'JPEG' && jpegBytes.byteLength >= rawBytes.byteLength) {
+      return { bytes: rawBytes, embedFormat: 'JPEG' };
+    }
+    return { bytes: jpegBytes, embedFormat: 'JPEG' };
   } finally {
     URL.revokeObjectURL(url);
   }

@@ -9,6 +9,11 @@ import {
   getPresetConfig,
   optimizePdfDocument,
 } from './compression';
+import {
+  encodeIndexedPng,
+  hasTransparentPixels,
+  qualityToPaletteSize,
+} from './pngCompressor';
 
 const MINIMAL_JPEG_BYTES = Uint8Array.from(
   Buffer.from(
@@ -103,4 +108,58 @@ test('optimizePdfDocument shrinks bloated metadata and re-encodes embedded JPEG 
   // Verify optimized PDF still parses cleanly and preserves exact page count
   const reloaded = await PDFDocument.load(optimized.bytes);
   assert.equal(reloaded.getPageCount(), 1);
+});
+
+test('encodeIndexedPng creates valid compact indexed PNG-8 and preserves alpha transparency', async () => {
+  assert.equal(qualityToPaletteSize(85), 256);
+  assert.equal(qualityToPaletteSize(70), 128);
+  assert.equal(qualityToPaletteSize(48), 64);
+  assert.equal(qualityToPaletteSize(30), 32);
+
+  // Build a 128x128 synthetic RGBA image with gradients + transparent border
+  const width = 128;
+  const height = 128;
+  const rgba = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const idx = (y * width + x) * 4;
+      const isBorder = x < 8 || y < 8 || x >= width - 8 || y >= height - 8;
+      rgba[idx] = (x * 2) & 255;
+      rgba[idx + 1] = (y * 2) & 255;
+      rgba[idx + 2] = ((x + y) * 2) & 255;
+      rgba[idx + 3] = isBorder ? 0 : 255;
+    }
+  }
+
+  assert.equal(hasTransparentPixels(rgba), true);
+
+  const highQualityPng = await encodeIndexedPng(rgba, width, height, 256);
+  const lowQualityPng = await encodeIndexedPng(rgba, width, height, 32);
+
+  // Verify PNG signature (89 50 4E 47 0D 0A 1A 0A)
+  assert.deepEqual(
+    Array.from(highQualityPng.slice(0, 8)),
+    [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+  );
+
+  // Verify IHDR colorType === 3 (Indexed palette PNG)
+  assert.equal(highQualityPng[25], 3);
+
+  // Verify PLTE and tRNS chunks are present
+  const ascii = new TextDecoder('latin1').decode(highQualityPng);
+  assert.ok(ascii.includes('PLTE'));
+  assert.ok(ascii.includes('tRNS'));
+  assert.ok(ascii.includes('IDAT'));
+  assert.ok(ascii.includes('IEND'));
+
+  // Indexed PNG should be drastically smaller than raw 32-bit RGBA (65,536 bytes)
+  assert.ok(highQualityPng.byteLength < rgba.byteLength / 4);
+  // Lower palette count should produce an even smaller or equal PNG
+  assert.ok(lowQualityPng.byteLength <= highQualityPng.byteLength);
+
+  // Also verify pdf-lib can embed our generated indexed PNG cleanly!
+  const pdfDoc = await PDFDocument.create();
+  const embedded = await pdfDoc.embedPng(highQualityPng);
+  assert.equal(embedded.width, width);
+  assert.equal(embedded.height, height);
 });
