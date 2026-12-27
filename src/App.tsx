@@ -1403,13 +1403,13 @@ export default function App() {
             className="h-1.5 w-1.5 rounded-full bg-slate-950 shrink-0"
           />
           <a
-            href="https://buymeacoffee.com/vaishakhwastaken"
+            href="https://buymeachai.in/vaishakhwastaken"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-medium text-amber-900 transition-colors hover:border-amber-300 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
             <span aria-hidden="true">☕</span>
-            <span>Buy me a coffee</span>
+            <span>Buy me a chai</span>
           </a>
         </div>
       </footer>
