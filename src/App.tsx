@@ -47,7 +47,7 @@ const ACCEPTED_COMPRESSOR_TYPES =
   '.pdf,application/pdf,image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,image/avif';
 
 const ACCEPTED_CONVERTER_TYPES =
-  '.docx,.xlsx,.xls,.pptx,.csv,.tsv,.odt,.ods,.odp,.md,.markdown,.html,.htm,.rtf,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.spreadsheet,application/vnd.oasis.opendocument.presentation,text/csv,text/tab-separated-values,text/markdown,text/html,application/rtf,text/rtf,text/plain';
+  '.docx,.xlsx,.xls,.pptx,.csv,.tsv,.odt,.ods,.odp,.epub,.md,.markdown,.html,.htm,.rtf,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.spreadsheet,application/vnd.oasis.opendocument.presentation,application/epub+zip,text/csv,text/tab-separated-values,text/markdown,text/html,application/rtf,text/rtf,text/plain';
 
 const ACCEPTED_COMBINER_TYPES = `${ACCEPTED_COMPRESSOR_TYPES},${ACCEPTED_CONVERTER_TYPES}`;
 

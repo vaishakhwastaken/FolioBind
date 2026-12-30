@@ -69,6 +69,12 @@ const FORMAT_GROUPS = [
     subtitle: 'Direct PDFs, rich markup files, and raster or vector graphics.',
     rows: [
       {
+        format: 'EPUB',
+        extensions: '.epub',
+        stage1: 'Reads OPF spine chapters in order with book title & author → selectable vector PDF',
+        stage2: 'Merged seamlessly alongside PDFs, Office docs, and images in queue order',
+      },
+      {
         format: 'MD / HTML / RTF / TXT',
         extensions: '.md, .html, .htm, .rtf, .txt',
         stage1: 'Parsed into typographic headings, code blocks, quotes, tables & body paragraphs',

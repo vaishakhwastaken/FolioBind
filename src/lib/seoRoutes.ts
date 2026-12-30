@@ -74,6 +74,11 @@ export const SUPPORTED_FORMATS_TABLE: FormatTableRow[] = [
     details: 'Paginated data tables with fit-to-width column scaling and repeating headers.',
   },
   {
+    category: 'E-Books',
+    extensions: '.epub',
+    details: 'Extracts OPF spine chapters in reading order and renders to selectable vector PDF.',
+  },
+  {
     category: 'Markup & Text',
     extensions: '.md, .html, .rtf, .txt',
     details: 'Rendered with headings, lists, code blocks, quotes, and searchable PDF text.',
@@ -111,9 +116,9 @@ const CORE_FAQS: SeoFaqItem[] = [
       'No. FolioBind runs 100% client-side inside your web browser. Every PDF merge, Office conversion, and compression pass happens locally on your device with zero server uploads.',
   },
   {
-    question: 'Can I merge Word, Excel, PowerPoint, and images into one PDF locally?',
+    question: 'Can I merge Word, Excel, PowerPoint, EPUB, and images into one PDF locally?',
     answer:
-      'Yes. FolioBind converts DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, CSV, TSV, Markdown, HTML, RTF, TXT, and images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF) directly in your browser and combines them with existing PDFs.',
+      'Yes. FolioBind converts DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, EPUB, CSV, TSV, Markdown, HTML, RTF, TXT, and images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF) directly in your browser and combines them with existing PDFs.',
   },
   {
     question: 'Does FolioBind compress PDFs without blurring text or increasing file size?',
@@ -128,7 +133,7 @@ const CORE_FAQS: SeoFaqItem[] = [
   {
     question: 'Is FolioBind an EPUB reader?',
     answer:
-      'No. FolioBind is a free, browser-based PDF toolkit for merging, converting, and compressing documents and images, and is unrelated to any EPUB reader app.',
+      'No. FolioBind is a free, browser-based PDF toolkit for merging, converting (including EPUB to PDF), and compressing documents and images, and is unrelated to any EPUB reader app.',
   },
 ];
 
@@ -220,7 +225,7 @@ export function buildWebApplicationSchema(siteUrl: string = SITE_URL): Record<st
       'Free browser-based PDF toolkit (PDF merger, Office/image-to-PDF converter, and PDF/image compressor), unrelated to any EPUB reader app.',
     featureList: [
       'Combine PDFs, images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF), and Office/text documents into a single PDF',
-      'Batch-convert Office (.docx, .xlsx, .xls, .pptx), LibreOffice (.odt, .ods, .odp), CSV, Markdown, HTML, RTF, and TXT to selectable vector PDFs',
+      'Batch-convert Office (.docx, .xlsx, .xls, .pptx), LibreOffice (.odt, .ods, .odp), EPUB (.epub), CSV, Markdown, HTML, RTF, and TXT to selectable vector PDFs',
       'Compress PDFs and images with Light, Balanced, and Maximum presets or custom sliders, stripping metadata without inflating file size',
       'Live visual Output Preview with page sheets, full PDF viewer, and page manifest',
       '100% client-side processing with zero server uploads',

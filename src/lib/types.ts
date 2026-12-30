@@ -18,6 +18,7 @@ export type SupportedFormat =
   | 'ODT'
   | 'ODS'
   | 'ODP'
+  | 'EPUB'
   | 'MD'
   | 'HTML'
   | 'RTF'

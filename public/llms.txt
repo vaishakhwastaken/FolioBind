@@ -6,7 +6,7 @@
 
 ## Core Tools & URLs
 - [Combine into one PDF](https://foliobind.tech/): Merge any mix of PDFs, images (JPG, PNG, WebP, GIF, BMP, SVG, AVIF), and Office/text documents (DOCX, XLSX, XLS, PPTX, ODT, ODS, ODP, CSV, TSV, Markdown, HTML, RTF, TXT); reorder and rotate pages; customize page size and margins; optional compression; live Output Preview (page sheets, page manifest, full Browser PDF Viewer).
-- [Convert documents to PDF](https://foliobind.tech/convert-to-pdf/): Batch-convert Microsoft Office (DOCX, XLSX, XLS, PPTX), LibreOffice (ODT, ODS, ODP), spreadsheets (CSV, TSV), and markup/text (MD, HTML, RTF, TXT) into clean, selectable vector PDFs locally in the browser.
+- [Convert documents to PDF](https://foliobind.tech/convert-to-pdf/): Batch-convert Microsoft Office (DOCX, XLSX, XLS, PPTX), LibreOffice (ODT, ODS, ODP), EPUB e-books (EPUB), spreadsheets (CSV, TSV), and markup/text (MD, HTML, RTF, TXT) into clean, selectable vector PDFs locally in the browser.
 - [Compress PDFs & images](https://foliobind.tech/compress-pdf/): Shrink PDF, PNG, JPEG, WebP, GIF, BMP, SVG, and AVIF file sizes using Light, Balanced, Maximum, or custom quality and max pixel dimension sliders, strip optional metadata, keep vector text sharp, and guarantee files are never inflated.
 - [Guide, Supported Formats & FAQ](https://foliobind.tech/supported-formats/): Full workflow guide, supported file format matrix, local processing explanation, and frequently asked questions.
 

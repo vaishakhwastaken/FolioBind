@@ -15,7 +15,7 @@ const WORKFLOW_STEPS = [
   {
     title: 'Drop your files into the queue',
     detail:
-      'Add any mix of PDFs, Word (DOCX), Excel (XLSX/XLS), PowerPoint (PPTX), LibreOffice files, Markdown, HTML, CSV, or images (JPG, PNG, WebP, SVG, AVIF).',
+      'Add any mix of PDFs, Word (DOCX), Excel (XLSX/XLS), PowerPoint (PPTX), LibreOffice files, EPUB e-books, Markdown, HTML, CSV, or images (JPG, PNG, WebP, SVG, AVIF).',
   },
   {
     title: 'Reorder, rotate, or tune settings',

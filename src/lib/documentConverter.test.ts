@@ -196,3 +196,73 @@ test('converts LibreOffice ODT, Markdown, HTML, and RTF into valid PDFs', async 
   );
   assert.equal(rtfRes.pageCount, 1);
 });
+
+test('classifies and converts genuine EPUB archive in OPF spine order into valid selectable PDF', async () => {
+  const classified = classifyFile('handbook.epub', 'application/epub+zip');
+  assert.equal(classified.supported, true);
+  assert.equal(classified.kind, 'document');
+  assert.equal(classified.format, 'EPUB');
+
+  const epubZip = new JSZip();
+  epubZip.file('mimetype', 'application/epub+zip');
+  epubZip.file(
+    'META-INF/container.xml',
+    `<?xml version="1.0" encoding="UTF-8"?>
+    <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+      <rootfiles>
+        <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+      </rootfiles>
+    </container>`
+  );
+  epubZip.file(
+    'OEBPS/content.opf',
+    `<?xml version="1.0" encoding="UTF-8"?>
+    <package xmlns="http://www.idpf.org/2007/opf" version="3.0">
+      <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+        <dc:title>Client-Side PDF Engineering</dc:title>
+        <dc:creator>FolioBind Press</dc:creator>
+      </metadata>
+      <manifest>
+        <item id="ch1" href="text/ch1.xhtml" media-type="application/xhtml+xml"/>
+        <item id="ch2" href="text/ch2.xhtml" media-type="application/xhtml+xml"/>
+      </manifest>
+      <spine>
+        <itemref idref="ch1"/>
+        <itemref idref="ch2"/>
+      </spine>
+    </package>`
+  );
+  epubZip.file(
+    'OEBPS/text/ch1.xhtml',
+    `<?xml version="1.0" encoding="UTF-8"?>
+    <html xmlns="http://www.w3.org/1999/xhtml">
+      <body>
+        <h2>Chapter 1: Foundations</h2>
+        <p>EPUB chapters are XHTML documents packaged in a ZIP archive.</p>
+      </body>
+    </html>`
+  );
+  epubZip.file(
+    'OEBPS/text/ch2.xhtml',
+    `<?xml version="1.0" encoding="UTF-8"?>
+    <html xmlns="http://www.w3.org/1999/xhtml">
+      <body>
+        <h2>Chapter 2: Conversion</h2>
+        <ul><li>Parse OPF spine order</li><li>Render selectable vector PDF</li></ul>
+      </body>
+    </html>`
+  );
+
+  const epubBytes = await epubZip.generateAsync({ type: 'uint8array' });
+  const converted = await convertDocumentBytesToPdf(
+    epubBytes,
+    'EPUB',
+    'handbook.epub',
+    DEFAULT_SETTINGS
+  );
+
+  assert.ok(converted.pageCount >= 1);
+  assert.ok(converted.pdfBytes.byteLength > 500);
+  const loaded = await PDFDocument.load(converted.pdfBytes);
+  assert.equal(loaded.getPageCount(), converted.pageCount);
+});

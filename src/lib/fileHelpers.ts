@@ -40,6 +40,7 @@ const MIME_TO_CLASSIFICATION: Record<string, { kind: DocumentKind; format: Suppo
   'application/vnd.oasis.opendocument.text': { kind: 'document', format: 'ODT' },
   'application/vnd.oasis.opendocument.spreadsheet': { kind: 'document', format: 'ODS' },
   'application/vnd.oasis.opendocument.presentation': { kind: 'document', format: 'ODP' },
+  'application/epub+zip': { kind: 'document', format: 'EPUB' },
   'text/markdown': { kind: 'document', format: 'MD' },
   'text/x-markdown': { kind: 'document', format: 'MD' },
   'text/html': { kind: 'document', format: 'HTML' },
@@ -67,6 +68,7 @@ const EXT_TO_CLASSIFICATION: Record<string, { kind: DocumentKind; format: Suppor
   odt: { kind: 'document', format: 'ODT' },
   ods: { kind: 'document', format: 'ODS' },
   odp: { kind: 'document', format: 'ODP' },
+  epub: { kind: 'document', format: 'EPUB' },
   md: { kind: 'document', format: 'MD' },
   markdown: { kind: 'document', format: 'MD' },
   html: { kind: 'document', format: 'HTML' },
@@ -93,6 +95,7 @@ const FORMAT_CATEGORY_LABELS: Record<SupportedFormat, string> = {
   ODT: 'LibreOffice Writer',
   ODS: 'LibreOffice Calc',
   ODP: 'LibreOffice Impress',
+  EPUB: 'EPUB e-book',
   MD: 'Markdown document',
   HTML: 'HTML web document',
   RTF: 'Rich Text document',
@@ -127,7 +130,7 @@ export function classifyFile(filename: string, mimeType = ''): FileClassificatio
   return {
     supported: false,
     reason:
-      'Unsupported format. Accepted: PDF, images (PNG, JPEG, WebP, GIF, BMP, SVG, AVIF), Office (DOCX, XLSX, XLS, PPTX, CSV), LibreOffice (ODT, ODS, ODP), and Text/Markdown/HTML/RTF.',
+      'Unsupported format. Accepted: PDF, images (PNG, JPEG, WebP, GIF, BMP, SVG, AVIF), Office (DOCX, XLSX, XLS, PPTX, CSV), LibreOffice (ODT, ODS, ODP), EPUB, and Text/Markdown/HTML/RTF.',
   };
 }
 

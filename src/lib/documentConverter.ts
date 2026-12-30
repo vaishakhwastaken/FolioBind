@@ -664,6 +664,142 @@ export async function parseOdpToSlides(bytes: Uint8Array, filename: string): Pro
   return { kind: 'slides', title: filenameStem(filename), slides };
 }
 
+function resolveZipPath(baseDir: string, href: string): string {
+  const cleanHref = decodeURIComponent(href.split('#')[0].split('?')[0]).replace(/\\/g, '/');
+  const combined = baseDir ? `${baseDir}/${cleanHref}` : cleanHref;
+  const parts: string[] = [];
+  for (const seg of combined.split('/')) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') {
+      parts.pop();
+    } else {
+      parts.push(seg);
+    }
+  }
+  return parts.join('/');
+}
+
+function getXmlAttr(tag: string, attrName: string): string | null {
+  const re = new RegExp(`\\b${attrName}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i');
+  const match = tag.match(re);
+  return match ? (match[1] ?? match[2] ?? null) : null;
+}
+
+export async function parseEpubToFlow(bytes: Uint8Array, filename: string): Promise<FlowDocumentIR> {
+  const zip = await JSZip.loadAsync(bytes);
+
+  // 1. Locate the OPF package document via META-INF/container.xml (or fallback to any .opf file)
+  let opfPath: string | null = null;
+  const containerFile = zip.file('META-INF/container.xml') ?? zip.file(/container\.xml$/i)[0];
+  if (containerFile) {
+    const containerXml = await containerFile.async('string');
+    const rootfileMatch = containerXml.match(/<rootfile\b[^>]*>/i);
+    if (rootfileMatch) {
+      opfPath = getXmlAttr(rootfileMatch[0], 'full-path');
+    }
+  }
+  if (!opfPath) {
+    const fallbackOpf = Object.keys(zip.files).find((p) => /\.opf$/i.test(p) && !zip.files[p].dir);
+    opfPath = fallbackOpf ?? null;
+  }
+
+  let bookTitle = filenameStem(filename);
+  let bookAuthor = '';
+  const chapterPaths: string[] = [];
+
+  if (opfPath) {
+    const opfFile = zip.file(opfPath) ?? zip.file(opfPath.replace(/^\/+/, ''));
+    if (opfFile) {
+      const opfXml = await opfFile.async('string');
+      const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/')) : '';
+
+      const titleMatch = opfXml.match(/<(?:dc:)?title\b[^>]*>([\s\S]*?)<\/(?:dc:)?title>/i);
+      if (titleMatch) {
+        const cleanTitle = sanitizePdfText(titleMatch[1].replace(/<[^>]+>/g, '').trim());
+        if (cleanTitle) bookTitle = cleanTitle;
+      }
+
+      const creatorMatch = opfXml.match(/<(?:dc:)?creator\b[^>]*>([\s\S]*?)<\/(?:dc:)?creator>/i);
+      if (creatorMatch) {
+        bookAuthor = sanitizePdfText(creatorMatch[1].replace(/<[^>]+>/g, '').trim());
+      }
+
+      // Build manifest map: id -> { href, mediaType }
+      const manifest = new Map<string, { href: string; mediaType: string }>();
+      const itemRegex = /<item\b[^>]*>/gi;
+      let itemMatch: RegExpExecArray | null;
+      while ((itemMatch = itemRegex.exec(opfXml)) !== null) {
+        const tag = itemMatch[0];
+        const id = getXmlAttr(tag, 'id');
+        const href = getXmlAttr(tag, 'href');
+        const mediaType = (getXmlAttr(tag, 'media-type') || '').toLowerCase();
+        if (id && href) {
+          manifest.set(id, { href, mediaType });
+        }
+      }
+
+      // Walk <spine> in exact reading order
+      const itemrefRegex = /<itemref\b[^>]*>/gi;
+      let refMatch: RegExpExecArray | null;
+      while ((refMatch = itemrefRegex.exec(opfXml)) !== null) {
+        const idref = getXmlAttr(refMatch[0], 'idref');
+        if (!idref) continue;
+        const entry = manifest.get(idref);
+        if (!entry) continue;
+        const isHtml =
+          entry.mediaType.includes('html') || /\.(xhtml|html|htm)$/i.test(entry.href);
+        if (!isHtml) continue;
+        chapterPaths.push(resolveZipPath(opfDir, entry.href));
+      }
+    }
+  }
+
+  // Fallback if OPF/spine yielded no chapters: collect all XHTML/HTML files sorted naturally
+  if (chapterPaths.length === 0) {
+    const htmlFiles = Object.keys(zip.files)
+      .filter((p) => !zip.files[p].dir && /\.(xhtml|html|htm)$/i.test(p))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    chapterPaths.push(...htmlFiles);
+  }
+
+  const blocks: FlowBlock[] = [];
+  blocks.push({ type: 'heading', level: 1, text: bookTitle });
+  if (bookAuthor) {
+    blocks.push({ type: 'paragraph', text: `By ${bookAuthor}` });
+  }
+  blocks.push({ type: 'hr' });
+
+  let chaptersExtracted = 0;
+  for (const chPath of chapterPaths) {
+    const entry =
+      zip.file(chPath) ??
+      zip.file(chPath.replace(/^\/+/, '')) ??
+      Object.values(zip.files).find(
+        (f) => !f.dir && f.name.toLowerCase() === chPath.toLowerCase()
+      );
+    if (!entry) continue;
+
+    const rawHtml = await entry.async('string');
+    const bodyMatch = rawHtml.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+    const chapterHtml = bodyMatch ? bodyMatch[1] : rawHtml;
+    const chapterFlow = parseHtmlToFlow(chapterHtml, filename);
+
+    if (chapterFlow.blocks.length > 0) {
+      if (chaptersExtracted > 0) {
+        blocks.push({ type: 'hr' });
+      }
+      blocks.push(...chapterFlow.blocks);
+      chaptersExtracted += 1;
+    }
+  }
+
+  if (chaptersExtracted === 0) {
+    throw new Error('Could not extract readable chapters from this EPUB archive.');
+  }
+
+  return { kind: 'flow', title: bookTitle, blocks };
+}
+
 export async function parseDocumentToIR(
   bytes: Uint8Array,
   format: SupportedFormat,
@@ -674,6 +810,8 @@ export async function parseDocumentToIR(
       return parseDocxToFlow(bytes, filename);
     case 'ODT':
       return parseOdtToFlow(bytes, filename);
+    case 'EPUB':
+      return parseEpubToFlow(bytes, filename);
     case 'XLSX':
     case 'XLS':
     case 'ODS':

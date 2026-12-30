@@ -212,7 +212,7 @@ export function ConverterView({
                           : 'Drop Office, LibreOffice, or text files to convert'}
                     </p>
                     <p className="mt-1 text-xs sm:text-sm text-slate-500">
-                      Word, Excel, PowerPoint, LibreOffice, Markdown, HTML, RTF, and TXT
+                      Word, Excel, PowerPoint, LibreOffice, EPUB, Markdown, HTML, RTF, and TXT
                     </p>
                   </div>
                 </div>
